@@ -50,6 +50,16 @@ export class SchemaParser {
     const configs: BlockGenerationConfig[] = [];
 
     for (const [path, pathItem] of Object.entries(this.schema.paths)) {
+      // Skip watch endpoints
+      if (path.includes('/watch/')) {
+        continue;
+      }
+
+      // Skip cluster-wide GET endpoints for resources that have namespaced equivalents
+      if (this.shouldSkipClusterWideGetEndpoint(path)) {
+        continue;
+      }
+
       // Skip if resource filter is specified and path doesn't match
       if (resourceFilter && !this.matchesResourceFilter(path, resourceFilter)) {
         continue;
@@ -138,20 +148,47 @@ export class SchemaParser {
    * Extract resource name from path and operation
    */
   private extractResourceName(path: string, operation: Operation): string {
-    // Try to get from operation tags first
-    if (operation.tags && operation.tags.length > 0) {
-      return operation.tags[0];
-    }
-
-    // Extract from path segments
+    // Extract from path segments - ignore tags as they're too generic (e.g., "core_v1")
     const segments = path.split('/').filter(s => s && !s.startsWith('{'));
     
-    // Find the main resource (usually the last non-parameter segment)
-    for (let i = segments.length - 1; i >= 0; i--) {
-      const segment = segments[i];
-      if (segment !== 'api' && segment !== 'v1' && !segment.match(/^v\d+$/)) {
-        return this.capitalizeFirst(segment);
+    // Special case: API resource listing (e.g., /api/v1/)
+    if (path.match(/^\/api\/v\d+\/?$/)) {
+      return 'ApiResources';
+    }
+    
+    // Special case: namespace operations (e.g., /api/v1/namespaces)
+    if (path.match(/^\/api\/v\d+\/namespaces(?:\/\{name\})?(?:\/\w+)?$/)) {
+      return 'Namespaces';
+    }
+    
+    // For namespaced resources, find the main resource type
+    if (path.includes('/namespaces/{namespace}/')) {
+      const namespacedIndex = segments.indexOf('namespaces');
+      if (namespacedIndex >= 0 && namespacedIndex + 1 < segments.length) {
+        const resourceSegment = segments[namespacedIndex + 1];
+        if (resourceSegment && !resourceSegment.startsWith('{')) {
+          // This is the main resource type (e.g., 'pods', 'persistentvolumeclaims')
+          return this.capitalizeFirst(resourceSegment);
+        }
       }
+    }
+    
+    // For non-namespaced resources, find the main resource after api/version
+    const filtered = segments.filter(s => 
+      s !== 'api' && 
+      !s.match(/^v\d+/) && 
+      s !== 'watch' &&
+      s !== 'namespaces'
+    );
+    
+    if (filtered.length > 0) {
+      // Get the main resource name - it's usually the first meaningful segment
+      return this.capitalizeFirst(filtered[0]);
+    }
+
+    // Fallback to tags if path parsing fails
+    if (operation.tags && operation.tags.length > 0) {
+      return operation.tags[0];  
     }
 
     return 'UnknownResource';
@@ -240,6 +277,35 @@ export class SchemaParser {
     }
 
     return undefined;
+  }
+
+  /**
+   * Check if a cluster-wide GET endpoint should be skipped because it has a namespaced equivalent
+   */
+  private shouldSkipClusterWideGetEndpoint(path: string): boolean {
+    // Only check GET endpoints that are cluster-wide (not namespaced)
+    if (path.includes('/namespaces/{namespace}/') || path.includes('/namespaces/{name}')) {
+      return false; // This is already namespaced, don't skip
+    }
+
+    // Check if this is a cluster-wide resource listing endpoint
+    const clusterWideListPatterns = [
+      /^\/api\/v\d+\/configmaps$/,
+      /^\/api\/v\d+\/secrets$/,
+      /^\/api\/v\d+\/services$/,
+      /^\/api\/v\d+\/pods$/,
+      /^\/api\/v\d+\/endpoints$/,
+      /^\/api\/v\d+\/events$/,
+      /^\/api\/v\d+\/persistentvolumeclaims$/,
+      /^\/api\/v\d+\/resourcequotas$/,
+      /^\/api\/v\d+\/limitranges$/,
+      /^\/api\/v\d+\/serviceaccounts$/,
+      /^\/api\/v\d+\/replicationcontrollers$/,
+      /^\/api\/v\d+\/podtemplates$/
+    ];
+
+    // Skip if this path matches any cluster-wide listing pattern
+    return clusterWideListPatterns.some(pattern => pattern.test(path));
   }
 
   /**

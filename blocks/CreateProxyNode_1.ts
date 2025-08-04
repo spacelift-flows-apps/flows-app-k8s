@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const CreateProxyNode_1: AppBlock = {
-  name: "Proxy to node",
-  description: "connect POST requests to proxy of Node",
-  category: "core_v1",
+  name: "Connect POST requests to proxy of Node",
+  description: `Connect POST requests to proxy of Node`,
+  category: "Node",
 
   inputs: {
     default: {
       config: {
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const CreateProxyNode_1: AppBlock = {
         },
         path: {
           name: "Path",
-          description: "Path parameter",
+          description: `Path parameter`,
           type: {
             "type": "string"
           },
@@ -32,6 +32,7 @@ export const CreateProxyNode_1: AppBlock = {
 
         const baseUrl = `${apiServerUrl}/api/v1/nodes/${name}/proxy/${path}`;
         const url = baseUrl;
+        const requestPayload: any = {};
         
         const response = await fetch(url, {
           method: "POST",
@@ -58,8 +59,8 @@ export const CreateProxyNode_1: AppBlock = {
 
   outputs: {
     default: {
-      name: "Created core_v1",
-      description: "The created core_v1 object",
+      name: "Created Nodes",
+      description: `The created Nodes object`,
       default: true,
       type: {
         type: "object",

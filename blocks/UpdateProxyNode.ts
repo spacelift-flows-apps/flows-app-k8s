@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const UpdateProxyNode: AppBlock = {
-  name: "Proxy to node",
-  description: "connect PATCH requests to proxy of Node",
-  category: "core_v1",
+  name: "Connect PATCH requests to proxy of Node",
+  description: `Connect PATCH requests to proxy of Node`,
+  category: "Node",
 
   inputs: {
     default: {
       config: {
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -24,6 +24,7 @@ export const UpdateProxyNode: AppBlock = {
 
         const baseUrl = `${apiServerUrl}/api/v1/nodes/${name}/proxy`;
         const url = baseUrl;
+        const requestPayload: any = {};
         
         const response = await fetch(url, {
           method: "PATCH",
@@ -50,8 +51,8 @@ export const UpdateProxyNode: AppBlock = {
 
   outputs: {
     default: {
-      name: "Updated core_v1",
-      description: "The updated core_v1 object",
+      name: "Updated Nodes",
+      description: `The updated Nodes object`,
       default: true,
       type: {
         type: "object",

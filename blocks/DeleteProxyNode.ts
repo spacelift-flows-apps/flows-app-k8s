@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const DeleteProxyNode: AppBlock = {
-  name: "Proxy to node",
-  description: "connect DELETE requests to proxy of Node",
-  category: "core_v1",
+  name: "Connect DELETE requests to proxy of Node",
+  description: `Connect DELETE requests to proxy of Node`,
+  category: "Node",
 
   inputs: {
     default: {
       config: {
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -50,7 +50,7 @@ export const DeleteProxyNode: AppBlock = {
   outputs: {
     default: {
       name: "Delete Result",
-      description: "Result of the delete operation",
+      description: `Result of the delete operation`,
       default: true,
       type: {
         type: "object",

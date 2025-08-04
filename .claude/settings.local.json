@@ -18,7 +18,13 @@
       "Bash(npm run generate:all:*)",
       "Bash(npm run generate:config:*)",
       "Bash(grep:*)",
-      "Bash(comm:*)"
+      "Bash(comm:*)",
+      "Bash(npm run generate:*)",
+      "Bash(npm run start:*)",
+      "Bash(sed:*)",
+      "Bash(cat:*)",
+      "Bash(timeout 30s npm run start)",
+      "Bash(npm run:*)"
     ],
     "deny": []
   }

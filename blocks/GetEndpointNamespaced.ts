@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const GetEndpointNamespaced: AppBlock = {
-  name: "Get endpoint (namespaced)",
-  description: "read the specified Endpoints",
-  category: "core_v1",
+  name: "Read the specified Endpoints",
+  description: `Read the specified Endpoints`,
+  category: "Endpoint",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const GetEndpointNamespaced: AppBlock = {
         },
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -54,8 +54,8 @@ export const GetEndpointNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 Details",
-      description: "The retrieved core_v1 object",
+      name: "Endpoints Details",
+      description: `The retrieved Endpoints object`,
       default: true,
       type: {
         type: "object",

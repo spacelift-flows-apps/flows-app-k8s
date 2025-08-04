@@ -1,0 +1,116 @@
+import { AppBlock, events } from "@slflows/sdk/v1";
+
+export const UpdateEphemeralcontainersPodNamespaced: AppBlock = {
+  name: "Partially update ephemeralcontainers of the specified Pod",
+  description: `Partially update ephemeralcontainers of the specified Pod`,
+  category: "Pod",
+
+  inputs: {
+    default: {
+      config: {
+        namespace: {
+          name: "Namespace",
+          description: `Namespace parameter`,
+          type: {
+            "type": "string"
+          },
+          required: true,
+        },
+        name: {
+          name: "Name",
+          description: `Name parameter`,
+          type: {
+            "type": "string"
+          },
+          required: true,
+        },
+        dryRun: {
+          name: "Dry Run",
+          description: `Dry Run parameter`,
+          type: {
+            "type": "string"
+          },
+          required: false,
+        },
+        fieldManager: {
+          name: "Field Manager",
+          description: `Field Manager parameter`,
+          type: {
+            "type": "string"
+          },
+          required: false,
+        },
+        fieldValidation: {
+          name: "Field Validation",
+          description: `Field Validation parameter`,
+          type: {
+            "type": "string"
+          },
+          required: false,
+        },
+        force: {
+          name: "Force",
+          description: `Force parameter`,
+          type: {
+            "type": "boolean"
+          },
+          required: false,
+        },
+      },
+      onEvent: async (input) => {
+        const { namespace, name, dryRun, fieldManager, fieldValidation, force } = input.event.inputConfig;
+        const apiToken = input.app.config.apiToken as string;
+        const apiServerUrl = input.app.config.apiServerUrl as string;
+
+        const baseUrl = `${apiServerUrl}/api/v1/namespaces/${namespace}/pods/${name}/ephemeralcontainers`;
+        const queryParams = new URLSearchParams();
+        if (dryRun !== undefined) queryParams.append('dryRun', String(dryRun));
+        if (fieldManager !== undefined) queryParams.append('fieldManager', String(fieldManager));
+        if (fieldValidation !== undefined) queryParams.append('fieldValidation', String(fieldValidation));
+        if (force !== undefined) queryParams.append('force', String(force));
+        const queryString = queryParams.toString();
+        const url = queryString ? `${baseUrl}?${queryString}` : baseUrl;
+        const requestPayload: any = {};
+        
+        const response = await fetch(url, {
+          method: "PATCH",
+          headers: {
+            "Authorization": `Bearer ${apiToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(requestPayload),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to update resource: ${response.status} ${response.statusText}`);
+        }
+
+        const result = await response.json();
+        
+        await events.emit({
+            result,
+            operation: "updated"
+          });
+      },
+    },
+  },
+
+  outputs: {
+    default: {
+      name: "Updated Pods",
+      description: `The updated Pods object`,
+      default: true,
+      type: {
+        type: "object",
+        properties: {
+          apiVersion: { type: "string" },
+          kind: { type: "string" },
+          metadata: { type: "string" },
+          spec: { type: "string" },
+          status: { type: "string" }
+        },
+        required: []
+      },
+    },
+  },
+};

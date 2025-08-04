@@ -43,11 +43,13 @@ class FlowGenerator {
       try {
         const block = this.blockGenerator.generateBlock(config);
         
-        // Handle duplicate names
+        // Handle duplicate names using path-based differentiation
         let finalBlockName = block.name;
         let counter = 1;
         while (blockNames.has(finalBlockName)) {
-          finalBlockName = `${block.name}_${counter}`;
+          // Try to create a more descriptive name based on path differences
+          const pathSuffix = this.generatePathSuffix(config, counter);
+          finalBlockName = pathSuffix ? `${block.name}${pathSuffix}` : `${block.name}_${counter}`;
           counter++;
         }
         
@@ -116,6 +118,43 @@ class FlowGenerator {
       await fs.writeFile(filePath, block.content, 'utf-8');
       console.log(`  ✓ Wrote ${block.fileName}`);
     }
+  }
+
+  /**
+   * Generate a path-based suffix to differentiate duplicate block names
+   */
+  private generatePathSuffix(config: any, counter: number): string | null {
+    // For first collision attempt, try to find a meaningful differentiator from the path
+    if (counter === 1) {
+      // Handle proxy with additional path parameter
+      if (config.path.includes('/proxy/{path}')) {
+        return 'WithPath';
+      }
+      
+      // Look for unique path segments that could differentiate
+      const pathSegments = config.path.split('/').filter((s: string) => s && !s.startsWith('{'));
+      const meaningfulSegments = pathSegments.filter((s: string) => 
+        !['api', 'v1', 'namespaces'].includes(s) && s.length > 2
+      );
+      
+      if (meaningfulSegments.length > 1) {
+        const lastMeaningfulSegment = meaningfulSegments[meaningfulSegments.length - 1];
+        // If this segment isn't already captured in subresource handling
+        if (!['status', 'scale', 'proxy', 'attach', 'exec', 'log', 'portforward', 'binding', 'eviction', 'token', 'finalize', 'ephemeralcontainers', 'resize'].includes(lastMeaningfulSegment)) {
+          return this.capitalize(lastMeaningfulSegment);
+        }
+      }
+    }
+    
+    // Fallback to numeric suffix for subsequent collisions
+    return null;
+  }
+
+  /**
+   * Capitalize first letter of a string
+   */
+  private capitalize(str: string): string {
+    return str.charAt(0).toUpperCase() + str.slice(1);
   }
 
   /**

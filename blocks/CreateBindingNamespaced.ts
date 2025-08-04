@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const CreateBindingNamespaced: AppBlock = {
-  name: "Create binding (namespaced)",
-  description: "create a Binding",
-  category: "core_v1",
+  name: "Create a Binding",
+  description: `Create a Binding`,
+  category: "Binding",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const CreateBindingNamespaced: AppBlock = {
         },
         apiVersion: {
           name: "Api Version",
-          description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          description: `APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const CreateBindingNamespaced: AppBlock = {
         },
         kind: {
           name: "Kind",
-          description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          description: `Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const CreateBindingNamespaced: AppBlock = {
         },
         metadata: {
           name: "Metadata",
-          description: "Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
+          description: `Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const CreateBindingNamespaced: AppBlock = {
         },
         target: {
           name: "Target",
-          description: "The target object that you want to bind to the standard object.",
+          description: `The target object that you want to bind to the standard object.`,
           type: {
             "type": "string"
           },
@@ -88,8 +88,8 @@ export const CreateBindingNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "Created core_v1",
-      description: "The created core_v1 object",
+      name: "Created Bindings",
+      description: `The created Bindings object`,
       default: true,
       type: {
         type: "object",

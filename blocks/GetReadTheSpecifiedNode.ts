@@ -1,0 +1,65 @@
+import { AppBlock, events } from "@slflows/sdk/v1";
+
+export const GetReadTheSpecifiedNode: AppBlock = {
+  name: "Read the specified Node",
+  description: `Read the specified Node`,
+  category: "Node",
+
+  inputs: {
+    default: {
+      config: {
+        name: {
+          name: "Name",
+          description: `Name parameter`,
+          type: {
+            "type": "string"
+          },
+          required: true,
+        },
+      },
+      onEvent: async (input) => {
+        const { name } = input.event.inputConfig;
+        const apiToken = input.app.config.apiToken as string;
+        const apiServerUrl = input.app.config.apiServerUrl as string;
+
+        const baseUrl = `${apiServerUrl}/api/v1/nodes/${name}`;
+        const url = baseUrl;
+        
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${apiToken}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to retrieve data: ${response.status} ${response.statusText}`);
+        }
+
+        const result = await response.json();
+        
+        await events.emit(result);
+      },
+    },
+  },
+
+  outputs: {
+    default: {
+      name: "Nodes Details",
+      description: `The retrieved Nodes object`,
+      default: true,
+      type: {
+        type: "object",
+        properties: {
+          apiVersion: { type: "string" },
+          kind: { type: "string" },
+          metadata: { type: "string" },
+          spec: { type: "string" },
+          status: { type: "string" }
+        },
+        required: []
+      },
+    },
+  },
+};

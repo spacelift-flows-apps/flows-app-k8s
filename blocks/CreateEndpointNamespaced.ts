@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const CreateEndpointNamespaced: AppBlock = {
-  name: "Create endpoint (namespaced)",
-  description: "create Endpoints",
-  category: "core_v1",
+  name: "Create Endpoints",
+  description: `Create Endpoints`,
+  category: "Endpoint",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const CreateEndpointNamespaced: AppBlock = {
         },
         dryRun: {
           name: "Dry Run",
-          description: "Dry Run parameter",
+          description: `Dry Run parameter`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const CreateEndpointNamespaced: AppBlock = {
         },
         fieldManager: {
           name: "Field Manager",
-          description: "Field Manager parameter",
+          description: `Field Manager parameter`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const CreateEndpointNamespaced: AppBlock = {
         },
         fieldValidation: {
           name: "Field Validation",
-          description: "Field Validation parameter",
+          description: `Field Validation parameter`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const CreateEndpointNamespaced: AppBlock = {
         },
         apiVersion: {
           name: "Api Version",
-          description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          description: `APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources`,
           type: {
             "type": "string"
           },
@@ -50,7 +50,7 @@ export const CreateEndpointNamespaced: AppBlock = {
         },
         kind: {
           name: "Kind",
-          description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          description: `Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds`,
           type: {
             "type": "string"
           },
@@ -58,7 +58,7 @@ export const CreateEndpointNamespaced: AppBlock = {
         },
         metadata: {
           name: "Metadata",
-          description: "Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
+          description: `Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata`,
           type: {
             "type": "string"
           },
@@ -66,7 +66,7 @@ export const CreateEndpointNamespaced: AppBlock = {
         },
         subsets: {
           name: "Subsets",
-          description: "The set of all endpoints is the union of all subsets. Addresses are placed into subsets according to the IPs they share. A single address with multiple ports, some of which are ready and some of which are not (because they come from different containers) will result in the address being displayed in different subsets for the different ports. No address will appear in both Addresses and NotReadyAddresses in the same subset. Sets of addresses and ports that comprise a service.",
+          description: `The set of all endpoints is the union of all subsets. Addresses are placed into subsets according to the IPs they share. A single address with multiple ports, some of which are ready and some of which are not (because they come from different containers) will result in the address being displayed in different subsets for the different ports. No address will appear in both Addresses and NotReadyAddresses in the same subset. Sets of addresses and ports that comprise a service.`,
           type: {
             "type": "array",
             "items": {
@@ -120,8 +120,8 @@ export const CreateEndpointNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "Created core_v1",
-      description: "The created core_v1 object",
+      name: "Created Endpoints",
+      description: `The created Endpoints object`,
       default: true,
       type: {
         type: "object",

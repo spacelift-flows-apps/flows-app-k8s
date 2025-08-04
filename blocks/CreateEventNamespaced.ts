@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const CreateEventNamespaced: AppBlock = {
-  name: "Create event (namespaced)",
-  description: "create an Event",
-  category: "core_v1",
+  name: "Create an Event",
+  description: `Create an Event`,
+  category: "Event",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         dryRun: {
           name: "Dry Run",
-          description: "Dry Run parameter",
+          description: `Dry Run parameter`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         fieldManager: {
           name: "Field Manager",
-          description: "Field Manager parameter",
+          description: `Field Manager parameter`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         fieldValidation: {
           name: "Field Validation",
-          description: "Field Validation parameter",
+          description: `Field Validation parameter`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         action: {
           name: "Action",
-          description: "What action was taken/failed regarding to the Regarding object.",
+          description: `What action was taken/failed regarding to the Regarding object.`,
           type: {
             "type": "string"
           },
@@ -50,7 +50,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         apiVersion: {
           name: "Api Version",
-          description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          description: `APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources`,
           type: {
             "type": "string"
           },
@@ -58,7 +58,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         count: {
           name: "Count",
-          description: "The number of times this event has occurred.",
+          description: `The number of times this event has occurred.`,
           type: {
             "type": "number"
           },
@@ -66,7 +66,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         eventTime: {
           name: "Event Time",
-          description: "Time when this Event was first observed.",
+          description: `Time when this Event was first observed.`,
           type: {
             "type": "string"
           },
@@ -74,7 +74,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         firstTimestamp: {
           name: "First Timestamp",
-          description: "The time at which the event was first recorded. (Time of server receipt is in TypeMeta.)",
+          description: `The time at which the event was first recorded. (Time of server receipt is in TypeMeta.)`,
           type: {
             "type": "string"
           },
@@ -82,7 +82,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         involvedObject: {
           name: "Involved Object",
-          description: "The object that this event is about.",
+          description: `The object that this event is about.`,
           type: {
             "type": "string"
           },
@@ -90,7 +90,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         kind: {
           name: "Kind",
-          description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          description: `Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds`,
           type: {
             "type": "string"
           },
@@ -98,7 +98,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         lastTimestamp: {
           name: "Last Timestamp",
-          description: "The time at which the most recent occurrence of this event was recorded.",
+          description: `The time at which the most recent occurrence of this event was recorded.`,
           type: {
             "type": "string"
           },
@@ -106,7 +106,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         message: {
           name: "Message",
-          description: "A human-readable description of the status of this operation.",
+          description: `A human-readable description of the status of this operation.`,
           type: {
             "type": "string"
           },
@@ -114,7 +114,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         metadata: {
           name: "Metadata",
-          description: "Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
+          description: `Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata`,
           type: {
             "type": "string"
           },
@@ -122,7 +122,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         reason: {
           name: "Reason",
-          description: "This should be a short, machine understandable string that gives the reason for the transition into the object's current status.",
+          description: `This should be a short, machine understandable string that gives the reason for the transition into the object's current status.`,
           type: {
             "type": "string"
           },
@@ -130,7 +130,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         related: {
           name: "Related",
-          description: "Optional secondary object for more complex actions.",
+          description: `Optional secondary object for more complex actions.`,
           type: {
             "type": "string"
           },
@@ -138,7 +138,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         reportingComponent: {
           name: "Reporting Component",
-          description: "Name of the controller that emitted this Event, e.g. `kubernetes.io/kubelet`.",
+          description: `Name of the controller that emitted this Event, e.g. \`kubernetes.io/kubelet\`.`,
           type: {
             "type": "string"
           },
@@ -146,7 +146,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         reportingInstance: {
           name: "Reporting Instance",
-          description: "ID of the controller instance, e.g. `kubelet-xyzf`.",
+          description: `ID of the controller instance, e.g. \`kubelet-xyzf\`.`,
           type: {
             "type": "string"
           },
@@ -154,7 +154,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         series: {
           name: "Series",
-          description: "Data about the Event series this event represents or nil if it's a singleton Event.",
+          description: `Data about the Event series this event represents or nil if it's a singleton Event.`,
           type: {
             "type": "string"
           },
@@ -162,7 +162,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         source: {
           name: "Source",
-          description: "The component reporting this event. Should be a short machine understandable string.",
+          description: `The component reporting this event. Should be a short machine understandable string.`,
           type: {
             "type": "string"
           },
@@ -170,7 +170,7 @@ export const CreateEventNamespaced: AppBlock = {
         },
         type: {
           name: "Type",
-          description: "Type of this event (Normal, Warning), new types could be added in the future",
+          description: `Type of this event (Normal, Warning), new types could be added in the future`,
           type: {
             "type": "string"
           },
@@ -234,8 +234,8 @@ export const CreateEventNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "Created core_v1",
-      description: "The created core_v1 object",
+      name: "Created Events",
+      description: `The created Events object`,
       default: true,
       type: {
         type: "object",

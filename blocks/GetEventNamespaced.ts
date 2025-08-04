@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const GetEventNamespaced: AppBlock = {
-  name: "Get event (namespaced)",
-  description: "read the specified Event",
-  category: "core_v1",
+  name: "Read the specified Event",
+  description: `Read the specified Event`,
+  category: "Event",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const GetEventNamespaced: AppBlock = {
         },
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -54,8 +54,8 @@ export const GetEventNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 Details",
-      description: "The retrieved core_v1 object",
+      name: "Events Details",
+      description: `The retrieved Events object`,
       default: true,
       type: {
         type: "object",

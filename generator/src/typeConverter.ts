@@ -85,7 +85,7 @@ export class TypeConverter {
   public schemaToInputConfig(schema: SchemaObject, fieldName: string): string {
     const baseConfig = {
       name: this.humanizeName(fieldName),
-      description: schema.description || `${this.humanizeName(fieldName)} parameter`,
+      description: (schema.description || `${this.humanizeName(fieldName)} parameter`).replace(/`/g, '\\`'),
       required: false, // Will be set by caller based on required array
     };
 
@@ -143,7 +143,7 @@ export class TypeConverter {
 
     return `{
   name: "${baseConfig.name}",
-  description: "${baseConfig.description}",
+  description: \`${baseConfig.description}\`,
   type: ${JSON.stringify(typeConfig, null, 2).replace(/\n/g, '\n  ')},
   required: ${baseConfig.required},
 }`;

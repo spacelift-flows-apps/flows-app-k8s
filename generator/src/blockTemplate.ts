@@ -4,7 +4,7 @@ export const blockTemplate = `import { AppBlock, events } from "@slflows/sdk/v1"
 
 export const {{blockName}}: AppBlock = {
   name: "{{displayName}}",
-  description: "{{description}}",
+  description: \`{{description}}\`,
   category: "{{category}}",
 
   inputs: {
@@ -41,7 +41,7 @@ export const {{blockName}}: AppBlock = {
   outputs: {
     default: {
       name: "{{outputName}}",
-      description: "{{outputDescription}}",
+      description: \`{{outputDescription}}\`,
       default: true,
       type: {{outputType}},
     },

@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const CreateOrUpdateProxyNode: AppBlock = {
-  name: "Proxy to node",
-  description: "connect PUT requests to proxy of Node",
-  category: "core_v1",
+  name: "Connect PUT requests to proxy of Node",
+  description: `Connect PUT requests to proxy of Node`,
+  category: "Node",
 
   inputs: {
     default: {
       config: {
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -24,6 +24,7 @@ export const CreateOrUpdateProxyNode: AppBlock = {
 
         const baseUrl = `${apiServerUrl}/api/v1/nodes/${name}/proxy`;
         const url = baseUrl;
+        const requestPayload: any = {};
         
         const response = await fetch(url, {
           method: "PUT",
@@ -50,8 +51,8 @@ export const CreateOrUpdateProxyNode: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 Result",
-      description: "The created or updated core_v1 object",
+      name: "Nodes Result",
+      description: `The created or updated Nodes object`,
       default: true,
       type: {
         type: "object",

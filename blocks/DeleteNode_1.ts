@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const DeleteNode_1: AppBlock = {
-  name: "Delete node",
-  description: "delete a Node",
-  category: "core_v1",
+  name: "Delete a Node",
+  description: `Delete a Node`,
+  category: "Node",
 
   inputs: {
     default: {
       config: {
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const DeleteNode_1: AppBlock = {
         },
         dryRun: {
           name: "Dry Run",
-          description: "Dry Run parameter",
+          description: `Dry Run parameter`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const DeleteNode_1: AppBlock = {
         },
         gracePeriodSeconds: {
           name: "Grace Period Seconds",
-          description: "Grace Period Seconds parameter",
+          description: `Grace Period Seconds parameter`,
           type: {
             "type": "number"
           },
@@ -34,7 +34,7 @@ export const DeleteNode_1: AppBlock = {
         },
         ignoreStoreReadErrorWithClusterBreakingPotential: {
           name: "Ignore Store Read Error With Cluster Breaking Potential",
-          description: "Ignore Store Read Error With Cluster Breaking Potential parameter",
+          description: `Ignore Store Read Error With Cluster Breaking Potential parameter`,
           type: {
             "type": "boolean"
           },
@@ -42,7 +42,7 @@ export const DeleteNode_1: AppBlock = {
         },
         orphanDependents: {
           name: "Orphan Dependents",
-          description: "Orphan Dependents parameter",
+          description: `Orphan Dependents parameter`,
           type: {
             "type": "boolean"
           },
@@ -50,7 +50,7 @@ export const DeleteNode_1: AppBlock = {
         },
         propagationPolicy: {
           name: "Propagation Policy",
-          description: "Propagation Policy parameter",
+          description: `Propagation Policy parameter`,
           type: {
             "type": "string"
           },
@@ -97,7 +97,7 @@ export const DeleteNode_1: AppBlock = {
   outputs: {
     default: {
       name: "Delete Result",
-      description: "Result of the delete operation",
+      description: `Result of the delete operation`,
       default: true,
       type: {
         type: "object",

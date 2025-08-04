@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const CreateServiceNamespaced: AppBlock = {
-  name: "Create service (namespaced)",
-  description: "create a Service",
-  category: "core_v1",
+  name: "Create a Service",
+  description: `Create a Service`,
+  category: "Service",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const CreateServiceNamespaced: AppBlock = {
         },
         dryRun: {
           name: "Dry Run",
-          description: "Dry Run parameter",
+          description: `Dry Run parameter`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const CreateServiceNamespaced: AppBlock = {
         },
         fieldManager: {
           name: "Field Manager",
-          description: "Field Manager parameter",
+          description: `Field Manager parameter`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const CreateServiceNamespaced: AppBlock = {
         },
         fieldValidation: {
           name: "Field Validation",
-          description: "Field Validation parameter",
+          description: `Field Validation parameter`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const CreateServiceNamespaced: AppBlock = {
         },
         apiVersion: {
           name: "Api Version",
-          description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          description: `APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources`,
           type: {
             "type": "string"
           },
@@ -50,7 +50,7 @@ export const CreateServiceNamespaced: AppBlock = {
         },
         kind: {
           name: "Kind",
-          description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          description: `Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds`,
           type: {
             "type": "string"
           },
@@ -58,7 +58,7 @@ export const CreateServiceNamespaced: AppBlock = {
         },
         metadata: {
           name: "Metadata",
-          description: "Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
+          description: `Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata`,
           type: {
             "type": "string"
           },
@@ -66,7 +66,7 @@ export const CreateServiceNamespaced: AppBlock = {
         },
         spec: {
           name: "Spec",
-          description: "Spec defines the behavior of a service. https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
+          description: `Spec defines the behavior of a service. https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status`,
           type: {
             "type": "string"
           },
@@ -74,7 +74,7 @@ export const CreateServiceNamespaced: AppBlock = {
         },
         status: {
           name: "Status",
-          description: "Most recently observed status of the service. Populated by the system. Read-only. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
+          description: `Most recently observed status of the service. Populated by the system. Read-only. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status`,
           type: {
             "type": "string"
           },
@@ -126,8 +126,8 @@ export const CreateServiceNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "Created core_v1",
-      description: "The created core_v1 object",
+      name: "Created Services",
+      description: `The created Services object`,
       default: true,
       type: {
         type: "object",

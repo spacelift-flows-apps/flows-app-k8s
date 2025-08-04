@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const GetPodNamespaced: AppBlock = {
-  name: "Get pod (namespaced)",
-  description: "read the specified Pod",
-  category: "core_v1",
+  name: "Read the specified Pod",
+  description: `Read the specified Pod`,
+  category: "Pod",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const GetPodNamespaced: AppBlock = {
         },
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -54,8 +54,8 @@ export const GetPodNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 Details",
-      description: "The retrieved core_v1 object",
+      name: "Pods Details",
+      description: `The retrieved Pods object`,
       default: true,
       type: {
         type: "object",

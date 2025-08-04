@@ -16,74 +16,123 @@ export class BlockGenerator {
     const blockName = this.generateBlockName(config);
     const fileName = this.generateFileName(blockName);
     const content = this.generateBlockContent(config, blockName);
+    const categoryName = this.singularize(config.resourceName); // Use PascalCase for category
 
     return {
       name: blockName,
       fileName,
       content,
-      category: config.resourceName,
+      category: categoryName,
       httpMethod: config.method,
       path: config.path
     };
   }
 
   /**
-   * Generate block name from configuration
+   * Generate block name from configuration - now uses display name for consistent naming
    */
   private generateBlockName(config: BlockGenerationConfig): string {
+    // First try to use the display name from OpenAPI descriptions
+    const displayName = this.generateDisplayName(config);
+    
+    // Convert display name to a valid TypeScript identifier name
+    const blockName = this.convertDisplayNameToBlockName(displayName, config);
+    
+    return blockName;
+  }
+
+  /**
+   * Convert display name to a valid TypeScript block name
+   */
+  private convertDisplayNameToBlockName(displayName: string, config: BlockGenerationConfig): string {
+    // Remove common prefixes and clean up the display name
+    let cleanName = displayName
+      .replace(/^(create|get|list|delete|update|patch|put)\s+/i, '') // Remove action verbs
+      .replace(/\s*\(namespaced\)$/i, '') // Remove (namespaced) suffix
+      .replace(/\s+(status|scale|logs?|exec|attach|portforward|proxy|binding|eviction|token|finalize)\s+of$/i, '') // Remove subresource suffixes
+      .replace(/\s+of$/i, '') // Remove trailing "of"
+      .trim();
+
+    // Convert to PascalCase and make it a valid identifier
+    const words = cleanName.split(/\s+/);
+    let blockName = '';
+    
+    for (const word of words) {
+      if (word) {
+        blockName += this.capitalize(word.replace(/[^a-zA-Z0-9]/g, ''));
+      }
+    }
+
+    // Add action prefix based on HTTP method
     const method = config.method.toLowerCase();
-    const resourceName = this.extractResourceNameFromPath(config.path);
-    const isNamespaced = config.path.includes('/namespaces/{namespace}/');
     const isSpecificResource = config.path.includes('{name}') || config.path.includes('{id}');
     const isWatch = config.path.includes('/watch/');
+    const isNamespaced = config.path.includes('/namespaces/{namespace}/');
     
-    // Build action name
-    let action = '';
+    let actionPrefix = '';
     switch (method) {
       case 'get':
         if (isSpecificResource) {
-          action = 'Get';
+          actionPrefix = 'Get';
         } else {
-          action = 'List';
+          actionPrefix = 'List';
         }
         break;
       case 'post':
-        action = 'Create';
+        actionPrefix = 'Create';
         break;
       case 'put':
-        action = 'CreateOrUpdate';
+        actionPrefix = 'CreateOrUpdate';
         break;
       case 'delete':
-        action = 'Delete';
+        actionPrefix = 'Delete';
         break;
       case 'patch':
-        action = 'Update';
+        actionPrefix = 'Update';
         break;
       default:
-        action = this.capitalize(method);
+        actionPrefix = this.capitalize(method);
     }
 
     // Handle watch operations
     if (isWatch) {
-      action = `Watch${action}`;
+      actionPrefix = `Watch${actionPrefix}`;
     }
 
     // Handle subresources
     const subresource = this.extractSubresource(config.path);
     if (subresource) {
       const subresourceName = this.capitalize(subresource);
-      action = `${action}${subresourceName}`;
+      actionPrefix = `${actionPrefix}${subresourceName}`;
     }
 
-    // Build the base name: Action + Resource
-    let baseName = `${action}${resourceName}`;
+    // Build the final name
+    let finalName = `${actionPrefix}${blockName}`;
     
     // Add namespace context for namespaced resources
     if (isNamespaced) {
-      baseName += 'Namespaced';
+      finalName += 'Namespaced';
+    }
+
+    // Handle proxy paths with additional path parameter to avoid collisions
+    if (config.path.includes('/proxy/{path}')) {
+      finalName += 'WithPath';
     }
     
-    return baseName;
+    // Ensure we have a valid identifier
+    if (!finalName || finalName.length === 0) {
+      // Fallback to path-based naming if display name conversion fails
+      const resourceName = this.singularize(config.resourceName);
+      finalName = `${actionPrefix}${resourceName}`;
+      if (isNamespaced) {
+        finalName += 'Namespaced';
+      }
+      if (config.path.includes('/proxy/{path}')) {
+        finalName += 'WithPath';
+      }
+    }
+    
+    return finalName;
   }
 
   /**
@@ -92,7 +141,19 @@ export class BlockGenerator {
   private extractResourceNameFromPath(path: string): string {
     const segments = path.split('/').filter(s => s && !s.startsWith('{'));
     
-    // Remove api, version segments, and other non-resource segments
+    // For namespaced resources, find the main resource type
+    if (path.includes('/namespaces/{namespace}/')) {
+      const namespacedIndex = segments.indexOf('namespaces');
+      if (namespacedIndex >= 0 && namespacedIndex + 2 < segments.length) {
+        const resourceSegment = segments[namespacedIndex + 2];
+        if (resourceSegment && !resourceSegment.startsWith('{')) {
+          // This is the main resource type (e.g., 'pods', 'persistentvolumeclaims')
+          return this.capitalize(this.singularize(resourceSegment));
+        }
+      }
+    }
+    
+    // For non-namespaced resources, find the main resource after api/version
     const filtered = segments.filter(s => 
       s !== 'api' && 
       !s.match(/^v\d+/) && 
@@ -103,19 +164,6 @@ export class BlockGenerator {
     if (filtered.length > 0) {
       // Get the main resource name - it's usually the first meaningful segment
       let resourceName = filtered[0];
-      
-      // Special handling for certain paths
-      if (path.includes('/namespaces/{namespace}/')) {
-        // For namespaced resources, find the resource after the namespace segment
-        const namespacedIndex = segments.indexOf('namespaces');
-        if (namespacedIndex >= 0 && namespacedIndex + 2 < segments.length) {
-          const resourceSegment = segments[namespacedIndex + 2];
-          if (resourceSegment && !resourceSegment.startsWith('{')) {
-            resourceName = resourceSegment;
-          }
-        }
-      }
-      
       return this.capitalize(this.singularize(resourceName));
     }
     
@@ -126,24 +174,25 @@ export class BlockGenerator {
    * Convert plural to singular (basic implementation)
    */
   private singularize(word: string): string {
-    // Handle common Kubernetes resource plurals
+    // Handle common Kubernetes resource plurals with proper PascalCase
     const pluralMappings: Record<string, string> = {
-      'configmaps': 'configmap',
-      'secrets': 'secret',
-      'services': 'service',
-      'pods': 'pod',
-      'nodes': 'node',
-      'namespaces': 'namespace',
-      'endpoints': 'endpoint',
-      'events': 'event',
-      'persistentvolumes': 'persistentvolume',
-      'persistentvolumeclaims': 'persistentvolumeclaim',
-      'resourcequotas': 'resourcequota',
-      'limitranges': 'limitrange',
-      'serviceaccounts': 'serviceaccount',
-      'replicationcontrollers': 'replicationcontroller',
-      'podtemplates': 'podtemplate',
-      'componentstatuses': 'componentstatus'
+      'configmaps': 'ConfigMap',
+      'secrets': 'Secret',
+      'services': 'Service',
+      'pods': 'Pod',
+      'nodes': 'Node',
+      'namespaces': 'Namespace',
+      'endpoints': 'Endpoint',
+      'events': 'Event',
+      'persistentvolumes': 'PersistentVolume',
+      'persistentvolumeclaims': 'PersistentVolumeClaim',
+      'resourcequotas': 'ResourceQuota',
+      'limitranges': 'LimitRange',
+      'serviceaccounts': 'ServiceAccount',
+      'replicationcontrollers': 'ReplicationController',
+      'podtemplates': 'PodTemplate',
+      'componentstatuses': 'ComponentStatus',
+      'apiresources': 'ApiResource'
     };
 
     const lowerWord = word.toLowerCase();
@@ -177,14 +226,14 @@ export class BlockGenerator {
    */
   private generateBlockContent(config: BlockGenerationConfig, blockName: string): string {
     const displayName = this.generateDisplayName(config);
-    const description = config.operation.description || config.operation.summary || `${config.method} operation for ${config.resourceName}`;
-    const category = config.resourceName;
+    const rawDescription = config.operation.description || config.operation.summary || `${config.method} operation for ${config.resourceName}`;
+    const description = this.capitalizeFirstLetter(rawDescription).replace(/`/g, '\\`');
+    const category = this.singularize(config.resourceName); // Use PascalCase for category
     
     // Generate input configuration
     const inputConfig = this.generateInputConfig(config);
     const extractInputs = this.generateInputExtraction(config);
     const buildUrl = this.generateUrlBuilding(config);
-    const requestPayload = this.generateRequestPayload(config);
     
     // Get method-specific template data
     const methodTemplate = methodTemplates[config.method as keyof typeof methodTemplates] || methodTemplates.GET;
@@ -195,6 +244,9 @@ export class BlockGenerator {
     const outputType = this.generateOutputType(config);
 
     // Replace template variables
+    if (blockName.includes('CreateAttachAttach')) {
+      console.log(`DEBUG: buildUrl for ${blockName}:`, JSON.stringify(buildUrl));
+    }
     let content = blockTemplate
       .replace(/{{blockName}}/g, blockName)
       .replace(/{{displayName}}/g, displayName)
@@ -212,12 +264,6 @@ export class BlockGenerator {
       .replace(/{{outputDescription}}/g, outputDescription)
       .replace(/{{outputType}}/g, outputType);
 
-    // Add request payload generation if needed
-    if (config.requestBodySchema && (config.method === 'POST' || config.method === 'PUT' || config.method === 'PATCH')) {
-      const payloadCode = '\n' + requestPayload;
-      content = content.replace(buildUrl, buildUrl + payloadCode);
-    }
-
     return content;
   }
 
@@ -225,13 +271,23 @@ export class BlockGenerator {
    * Generate display name for the block
    */
   private generateDisplayName(config: BlockGenerationConfig): string {
+    // Use OpenAPI description if available, otherwise fall back to generated name
+    if (config.operation.description) {
+      return this.capitalize(config.operation.description);
+    }
+    
+    if (config.operation.summary) {
+      return this.capitalize(config.operation.summary);
+    }
+
+    // Fallback to generated name if no OpenAPI description
     const method = config.method;
-    const resourceName = this.extractResourceNameFromPath(config.path);
+    const resourceName = this.singularize(config.resourceName); // Already returns PascalCase
     const isNamespaced = config.path.includes('/namespaces/{namespace}/');
     const isSpecificResource = config.path.includes('{name}') || config.path.includes('{id}');
     const isWatch = config.path.includes('/watch/');
     
-    // Build descriptive name
+    // Build descriptive name as fallback
     let actionName = '';
     switch (method) {
       case 'GET':
@@ -281,7 +337,7 @@ export class BlockGenerator {
         case 'attach':
           actionName = 'Attach to';
           break;
-        case 'portforward':
+        case 'portforward':  
           actionName = 'Port forward to';
           break;
         case 'proxy':
@@ -458,6 +514,28 @@ export class BlockGenerator {
       urlCode += '\n        const url = baseUrl;';
     }
 
+    // Add request payload for POST/PUT/PATCH operations
+    if (config.method === 'POST' || config.method === 'PUT' || config.method === 'PATCH') {
+      console.log(`DEBUG: Adding requestPayload for ${config.method} ${config.path}`);
+      urlCode += '\n        const requestPayload: any = {};';
+
+      if (config.requestBodySchema && config.requestBodySchema.properties) {
+        for (const [propName] of Object.entries(config.requestBodySchema.properties)) {
+          const isRequired = config.requestBodySchema.required?.includes(propName) || false;
+          const varName = this.getVariableName(propName);
+          
+          if (isRequired) {
+            urlCode += `\n        requestPayload.${propName} = ${varName};`;
+          } else {
+            urlCode += `\n        if (${varName} !== undefined) requestPayload.${propName} = ${varName};`;
+          }
+        }
+      }
+    }
+
+    if (config.path.includes('attach')) {
+      console.log(`DEBUG: Final URL code for ${config.path}:`, urlCode);
+    }
     return urlCode;
   }
 
@@ -479,31 +557,6 @@ export class BlockGenerator {
     return paramName;
   }
 
-  /**
-   * Generate request payload building code
-   */
-  private generateRequestPayload(config: BlockGenerationConfig): string {
-    if (!config.requestBodySchema || (config.method !== 'POST' && config.method !== 'PUT' && config.method !== 'PATCH')) {
-      return '';
-    }
-
-    const lines: string[] = ['        const requestPayload: any = {};'];
-
-    if (config.requestBodySchema.properties) {
-      for (const [propName] of Object.entries(config.requestBodySchema.properties)) {
-        const isRequired = config.requestBodySchema.required?.includes(propName) || false;
-        const varName = this.getVariableName(propName);
-        
-        if (isRequired) {
-          lines.push(`        requestPayload.${propName} = ${varName};`);
-        } else {
-          lines.push(`        if (${varName} !== undefined) requestPayload.${propName} = ${varName};`);
-        }
-      }
-    }
-
-    return lines.join('\n');
-  }
 
   /**
    * Generate output name
@@ -635,6 +688,14 @@ ${properties.join(',\n')}
    * Capitalize first letter
    */
   private capitalize(str: string): string {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  /**
+   * Capitalize the first letter of a string
+   */
+  private capitalizeFirstLetter(str: string): string {
+    if (!str) return str;
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
 }

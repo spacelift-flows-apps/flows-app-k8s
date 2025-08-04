@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const UpdateStatusNode: AppBlock = {
-  name: "Update status of node",
-  description: "partially update status of the specified Node",
-  category: "core_v1",
+  name: "Partially update status of the specified Node",
+  description: `Partially update status of the specified Node`,
+  category: "Node",
 
   inputs: {
     default: {
       config: {
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const UpdateStatusNode: AppBlock = {
         },
         dryRun: {
           name: "Dry Run",
-          description: "Dry Run parameter",
+          description: `Dry Run parameter`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const UpdateStatusNode: AppBlock = {
         },
         fieldManager: {
           name: "Field Manager",
-          description: "Field Manager parameter",
+          description: `Field Manager parameter`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const UpdateStatusNode: AppBlock = {
         },
         fieldValidation: {
           name: "Field Validation",
-          description: "Field Validation parameter",
+          description: `Field Validation parameter`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const UpdateStatusNode: AppBlock = {
         },
         force: {
           name: "Force",
-          description: "Force parameter",
+          description: `Force parameter`,
           type: {
             "type": "boolean"
           },
@@ -89,8 +89,8 @@ export const UpdateStatusNode: AppBlock = {
 
   outputs: {
     default: {
-      name: "Updated core_v1",
-      description: "The updated core_v1 object",
+      name: "Updated Nodes",
+      description: `The updated Nodes object`,
       default: true,
       type: {
         type: "object",

@@ -1,0 +1,75 @@
+import { AppBlock, events } from "@slflows/sdk/v1";
+
+export const CreateOrUpdateProxyConnectPUTRequestsToProxyOfPodNamespaced: AppBlock = {
+  name: "Connect PUT requests to proxy of Pod",
+  description: `Connect PUT requests to proxy of Pod`,
+  category: "Pod",
+
+  inputs: {
+    default: {
+      config: {
+        namespace: {
+          name: "Namespace",
+          description: `Namespace parameter`,
+          type: {
+            "type": "string"
+          },
+          required: true,
+        },
+        name: {
+          name: "Name",
+          description: `Name parameter`,
+          type: {
+            "type": "string"
+          },
+          required: true,
+        },
+      },
+      onEvent: async (input) => {
+        const { namespace, name } = input.event.inputConfig;
+        const apiToken = input.app.config.apiToken as string;
+        const apiServerUrl = input.app.config.apiServerUrl as string;
+
+        const baseUrl = `${apiServerUrl}/api/v1/namespaces/${namespace}/pods/${name}/proxy`;
+        const url = baseUrl;
+        const requestPayload: any = {};
+        
+        const response = await fetch(url, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${apiToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(requestPayload),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to create/update resource: ${response.status} ${response.statusText}`);
+        }
+
+        const result = await response.json();
+        
+        await events.emit({
+            result,
+            operation: response.status === 201 ? "created" : "updated"
+          });
+      },
+    },
+  },
+
+  outputs: {
+    default: {
+      name: "Pods Result",
+      description: `The created or updated Pods object`,
+      default: true,
+      type: {
+        type: "object",
+        properties: {
+          result: { type: "object" },
+          operation: { type: "string" }
+        },
+        required: ["result"]
+      },
+    },
+  },
+};

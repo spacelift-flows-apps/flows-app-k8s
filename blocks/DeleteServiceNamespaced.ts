@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const DeleteServiceNamespaced: AppBlock = {
-  name: "Delete service (namespaced)",
-  description: "delete collection of Service",
-  category: "core_v1",
+  name: "Delete collection of Service",
+  description: `Delete collection of Service`,
+  category: "Service",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         continue: {
           name: "Continue",
-          description: "Continue parameter",
+          description: `Continue parameter`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         dryRun: {
           name: "Dry Run",
-          description: "Dry Run parameter",
+          description: `Dry Run parameter`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         fieldSelector: {
           name: "Field Selector",
-          description: "Field Selector parameter",
+          description: `Field Selector parameter`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         gracePeriodSeconds: {
           name: "Grace Period Seconds",
-          description: "Grace Period Seconds parameter",
+          description: `Grace Period Seconds parameter`,
           type: {
             "type": "number"
           },
@@ -50,7 +50,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         ignoreStoreReadErrorWithClusterBreakingPotential: {
           name: "Ignore Store Read Error With Cluster Breaking Potential",
-          description: "Ignore Store Read Error With Cluster Breaking Potential parameter",
+          description: `Ignore Store Read Error With Cluster Breaking Potential parameter`,
           type: {
             "type": "boolean"
           },
@@ -58,7 +58,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         labelSelector: {
           name: "Label Selector",
-          description: "Label Selector parameter",
+          description: `Label Selector parameter`,
           type: {
             "type": "string"
           },
@@ -66,7 +66,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         limit: {
           name: "Limit",
-          description: "Limit parameter",
+          description: `Limit parameter`,
           type: {
             "type": "number"
           },
@@ -74,7 +74,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         orphanDependents: {
           name: "Orphan Dependents",
-          description: "Orphan Dependents parameter",
+          description: `Orphan Dependents parameter`,
           type: {
             "type": "boolean"
           },
@@ -82,7 +82,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         propagationPolicy: {
           name: "Propagation Policy",
-          description: "Propagation Policy parameter",
+          description: `Propagation Policy parameter`,
           type: {
             "type": "string"
           },
@@ -90,7 +90,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         resourceVersion: {
           name: "Resource Version",
-          description: "Resource Version parameter",
+          description: `Resource Version parameter`,
           type: {
             "type": "string"
           },
@@ -98,7 +98,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         resourceVersionMatch: {
           name: "Resource Version Match",
-          description: "Resource Version Match parameter",
+          description: `Resource Version Match parameter`,
           type: {
             "type": "string"
           },
@@ -106,7 +106,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         sendInitialEvents: {
           name: "Send Initial Events",
-          description: "Send Initial Events parameter",
+          description: `Send Initial Events parameter`,
           type: {
             "type": "boolean"
           },
@@ -114,7 +114,7 @@ export const DeleteServiceNamespaced: AppBlock = {
         },
         timeoutSeconds: {
           name: "Timeout Seconds",
-          description: "Timeout Seconds parameter",
+          description: `Timeout Seconds parameter`,
           type: {
             "type": "number"
           },
@@ -169,7 +169,7 @@ export const DeleteServiceNamespaced: AppBlock = {
   outputs: {
     default: {
       name: "Delete Result",
-      description: "Result of the delete operation",
+      description: `Result of the delete operation`,
       default: true,
       type: {
         type: "object",

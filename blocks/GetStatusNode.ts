@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const GetStatusNode: AppBlock = {
-  name: "Get status of node",
-  description: "read status of the specified Node",
-  category: "core_v1",
+  name: "Read status of the specified Node",
+  description: `Read status of the specified Node`,
+  category: "Node",
 
   inputs: {
     default: {
       config: {
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -46,8 +46,8 @@ export const GetStatusNode: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 Details",
-      description: "The retrieved core_v1 object",
+      name: "Nodes Details",
+      description: `The retrieved Nodes object`,
       default: true,
       type: {
         type: "object",

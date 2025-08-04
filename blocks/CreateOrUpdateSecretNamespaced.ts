@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const CreateOrUpdateSecretNamespaced: AppBlock = {
-  name: "Create or update secret (namespaced)",
-  description: "replace the specified Secret",
-  category: "core_v1",
+  name: "Replace the specified Secret",
+  description: `Replace the specified Secret`,
+  category: "Secret",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         dryRun: {
           name: "Dry Run",
-          description: "Dry Run parameter",
+          description: `Dry Run parameter`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         fieldManager: {
           name: "Field Manager",
-          description: "Field Manager parameter",
+          description: `Field Manager parameter`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         fieldValidation: {
           name: "Field Validation",
-          description: "Field Validation parameter",
+          description: `Field Validation parameter`,
           type: {
             "type": "string"
           },
@@ -50,7 +50,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         apiVersion: {
           name: "Api Version",
-          description: "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          description: `APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources`,
           type: {
             "type": "string"
           },
@@ -58,7 +58,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         data: {
           name: "Data",
-          description: "Data contains the secret data. Each key must consist of alphanumeric characters, '-', '_' or '.'. The serialized form of the secret data is a base64 encoded string, representing the arbitrary (possibly non-string) data value here. Described in https://tools.ietf.org/html/rfc4648#section-4",
+          description: `Data contains the secret data. Each key must consist of alphanumeric characters, '-', '_' or '.'. The serialized form of the secret data is a base64 encoded string, representing the arbitrary (possibly non-string) data value here. Described in https://tools.ietf.org/html/rfc4648#section-4`,
           type: {
             "type": "object",
             "additionalProperties": {
@@ -69,7 +69,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         immutable: {
           name: "Immutable",
-          description: "Immutable, if set to true, ensures that data stored in the Secret cannot be updated (only object metadata can be modified). If not set to true, the field can be modified at any time. Defaulted to nil.",
+          description: `Immutable, if set to true, ensures that data stored in the Secret cannot be updated (only object metadata can be modified). If not set to true, the field can be modified at any time. Defaulted to nil.`,
           type: {
             "type": "boolean"
           },
@@ -77,7 +77,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         kind: {
           name: "Kind",
-          description: "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          description: `Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds`,
           type: {
             "type": "string"
           },
@@ -85,7 +85,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         metadata: {
           name: "Metadata",
-          description: "Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata",
+          description: `Standard object's metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata`,
           type: {
             "type": "string"
           },
@@ -93,7 +93,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         stringData: {
           name: "String Data",
-          description: "stringData allows specifying non-binary secret data in string form. It is provided as a write-only input field for convenience. All keys and values are merged into the data field on write, overwriting any existing values. The stringData field is never output when reading from the API.",
+          description: `stringData allows specifying non-binary secret data in string form. It is provided as a write-only input field for convenience. All keys and values are merged into the data field on write, overwriting any existing values. The stringData field is never output when reading from the API.`,
           type: {
             "type": "object",
             "additionalProperties": {
@@ -104,7 +104,7 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
         },
         type: {
           name: "Type",
-          description: "Used to facilitate programmatic handling of secret data. More info: https://kubernetes.io/docs/concepts/configuration/secret/#secret-types",
+          description: `Used to facilitate programmatic handling of secret data. More info: https://kubernetes.io/docs/concepts/configuration/secret/#secret-types`,
           type: {
             "type": "string"
           },
@@ -158,8 +158,8 @@ export const CreateOrUpdateSecretNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 Result",
-      description: "The created or updated core_v1 object",
+      name: "Secrets Result",
+      description: `The created or updated Secrets object`,
       default: true,
       type: {
         type: "object",

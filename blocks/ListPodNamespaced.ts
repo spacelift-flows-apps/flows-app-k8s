@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const ListPodNamespaced: AppBlock = {
-  name: "List pod (namespaced)",
-  description: "list or watch objects of kind Pod",
-  category: "core_v1",
+  name: "List or watch objects of kind Pod",
+  description: `List or watch objects of kind Pod`,
+  category: "Pod",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         allowWatchBookmarks: {
           name: "Allow Watch Bookmarks",
-          description: "Allow Watch Bookmarks parameter",
+          description: `Allow Watch Bookmarks parameter`,
           type: {
             "type": "boolean"
           },
@@ -26,7 +26,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         continue: {
           name: "Continue",
-          description: "Continue parameter",
+          description: `Continue parameter`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         fieldSelector: {
           name: "Field Selector",
-          description: "Field Selector parameter",
+          description: `Field Selector parameter`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         labelSelector: {
           name: "Label Selector",
-          description: "Label Selector parameter",
+          description: `Label Selector parameter`,
           type: {
             "type": "string"
           },
@@ -50,7 +50,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         limit: {
           name: "Limit",
-          description: "Limit parameter",
+          description: `Limit parameter`,
           type: {
             "type": "number"
           },
@@ -58,7 +58,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         resourceVersion: {
           name: "Resource Version",
-          description: "Resource Version parameter",
+          description: `Resource Version parameter`,
           type: {
             "type": "string"
           },
@@ -66,7 +66,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         resourceVersionMatch: {
           name: "Resource Version Match",
-          description: "Resource Version Match parameter",
+          description: `Resource Version Match parameter`,
           type: {
             "type": "string"
           },
@@ -74,7 +74,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         sendInitialEvents: {
           name: "Send Initial Events",
-          description: "Send Initial Events parameter",
+          description: `Send Initial Events parameter`,
           type: {
             "type": "boolean"
           },
@@ -82,7 +82,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         timeoutSeconds: {
           name: "Timeout Seconds",
-          description: "Timeout Seconds parameter",
+          description: `Timeout Seconds parameter`,
           type: {
             "type": "number"
           },
@@ -90,7 +90,7 @@ export const ListPodNamespaced: AppBlock = {
         },
         watch: {
           name: "Watch",
-          description: "Watch parameter",
+          description: `Watch parameter`,
           type: {
             "type": "boolean"
           },
@@ -138,8 +138,8 @@ export const ListPodNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 List",
-      description: "List of core_v1 objects",
+      name: "Pods List",
+      description: `List of Pods objects`,
       default: true,
       type: {
         type: "object",

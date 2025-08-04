@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const GetSecretNamespaced: AppBlock = {
-  name: "Get secret (namespaced)",
-  description: "read the specified Secret",
-  category: "core_v1",
+  name: "Read the specified Secret",
+  description: `Read the specified Secret`,
+  category: "Secret",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const GetSecretNamespaced: AppBlock = {
         },
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -54,8 +54,8 @@ export const GetSecretNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 Details",
-      description: "The retrieved core_v1 object",
+      name: "Secrets Details",
+      description: `The retrieved Secrets object`,
       default: true,
       type: {
         type: "object",

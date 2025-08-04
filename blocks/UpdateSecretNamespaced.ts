@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const UpdateSecretNamespaced: AppBlock = {
-  name: "Update secret (namespaced)",
-  description: "partially update the specified Secret",
-  category: "core_v1",
+  name: "Partially update the specified Secret",
+  description: `Partially update the specified Secret`,
+  category: "Secret",
 
   inputs: {
     default: {
       config: {
         namespace: {
           name: "Namespace",
-          description: "Namespace parameter",
+          description: `Namespace parameter`,
           type: {
             "type": "string"
           },
@@ -18,7 +18,7 @@ export const UpdateSecretNamespaced: AppBlock = {
         },
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -26,7 +26,7 @@ export const UpdateSecretNamespaced: AppBlock = {
         },
         dryRun: {
           name: "Dry Run",
-          description: "Dry Run parameter",
+          description: `Dry Run parameter`,
           type: {
             "type": "string"
           },
@@ -34,7 +34,7 @@ export const UpdateSecretNamespaced: AppBlock = {
         },
         fieldManager: {
           name: "Field Manager",
-          description: "Field Manager parameter",
+          description: `Field Manager parameter`,
           type: {
             "type": "string"
           },
@@ -42,7 +42,7 @@ export const UpdateSecretNamespaced: AppBlock = {
         },
         fieldValidation: {
           name: "Field Validation",
-          description: "Field Validation parameter",
+          description: `Field Validation parameter`,
           type: {
             "type": "string"
           },
@@ -50,7 +50,7 @@ export const UpdateSecretNamespaced: AppBlock = {
         },
         force: {
           name: "Force",
-          description: "Force parameter",
+          description: `Force parameter`,
           type: {
             "type": "boolean"
           },
@@ -97,8 +97,8 @@ export const UpdateSecretNamespaced: AppBlock = {
 
   outputs: {
     default: {
-      name: "Updated core_v1",
-      description: "The updated core_v1 object",
+      name: "Updated Secrets",
+      description: `The updated Secrets object`,
       default: true,
       type: {
         type: "object",

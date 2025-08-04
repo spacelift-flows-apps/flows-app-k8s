@@ -1,16 +1,16 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const GetProxyNode: AppBlock = {
-  name: "Proxy to node",
-  description: "connect GET requests to proxy of Node",
-  category: "core_v1",
+  name: "Connect GET requests to proxy of Node",
+  description: `Connect GET requests to proxy of Node`,
+  category: "Node",
 
   inputs: {
     default: {
       config: {
         name: {
           name: "Name",
-          description: "Name parameter",
+          description: `Name parameter`,
           type: {
             "type": "string"
           },
@@ -46,8 +46,8 @@ export const GetProxyNode: AppBlock = {
 
   outputs: {
     default: {
-      name: "core_v1 Details",
-      description: "The retrieved core_v1 object",
+      name: "Nodes Details",
+      description: `The retrieved Nodes object`,
       default: true,
       type: {
         type: "object",
