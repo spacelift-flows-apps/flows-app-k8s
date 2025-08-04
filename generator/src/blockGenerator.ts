@@ -236,7 +236,16 @@ export class BlockGenerator {
     const buildUrl = this.generateUrlBuilding(config);
     
     // Get method-specific template data
-    const methodTemplate = methodTemplates[config.method as keyof typeof methodTemplates] || methodTemplates.GET;
+    const isProxyOperation = config.path.includes('/proxy');
+    let templateKey: keyof typeof methodTemplates;
+    
+    if (isProxyOperation && (config.method === 'POST' || config.method === 'PUT' || config.method === 'PATCH')) {
+      templateKey = `${config.method}_PROXY` as keyof typeof methodTemplates;
+    } else {
+      templateKey = config.method as keyof typeof methodTemplates;
+    }
+    
+    const methodTemplate = methodTemplates[templateKey] || methodTemplates.GET;
     
     // Generate output configuration
     const outputName = this.generateOutputName(config);
@@ -514,22 +523,29 @@ export class BlockGenerator {
       urlCode += '\n        const url = baseUrl;';
     }
 
-    // Add request payload for POST/PUT/PATCH operations
+    // Add request payload for POST/PUT/PATCH operations (except proxy operations)
     if (config.method === 'POST' || config.method === 'PUT' || config.method === 'PATCH') {
-      console.log(`DEBUG: Adding requestPayload for ${config.method} ${config.path}`);
-      urlCode += '\n        const requestPayload: any = {};';
+      // Skip request payload for proxy operations - they typically proxy requests without JSON bodies
+      const isProxyOperation = config.path.includes('/proxy');
+      
+      if (!isProxyOperation) {
+        console.log(`DEBUG: Adding requestPayload for ${config.method} ${config.path}`);
+        urlCode += '\n        const requestPayload: any = {};';
 
-      if (config.requestBodySchema && config.requestBodySchema.properties) {
-        for (const [propName] of Object.entries(config.requestBodySchema.properties)) {
-          const isRequired = config.requestBodySchema.required?.includes(propName) || false;
-          const varName = this.getVariableName(propName);
-          
-          if (isRequired) {
-            urlCode += `\n        requestPayload.${propName} = ${varName};`;
-          } else {
-            urlCode += `\n        if (${varName} !== undefined) requestPayload.${propName} = ${varName};`;
+        if (config.requestBodySchema && config.requestBodySchema.properties) {
+          for (const [propName] of Object.entries(config.requestBodySchema.properties)) {
+            const isRequired = config.requestBodySchema.required?.includes(propName) || false;
+            const varName = this.getVariableName(propName);
+            
+            if (isRequired) {
+              urlCode += `\n        requestPayload.${propName} = ${varName};`;
+            } else {
+              urlCode += `\n        if (${varName} !== undefined) requestPayload.${propName} = ${varName};`;
+            }
           }
         }
+      } else {
+        console.log(`DEBUG: Skipping requestPayload for proxy operation ${config.method} ${config.path}`);
       }
     }
 

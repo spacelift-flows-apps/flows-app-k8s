@@ -2,7 +2,7 @@
  * Generated Block Registry for Kubernetes API
  * 
  * This file is auto-generated. Do not edit manually.
- * Generated on: 2025-08-04T13:51:38.365Z
+ * Generated on: 2025-08-04T14:45:28.622Z
  */
 
 import { ListAvailableResources } from './ListAvailableResources.js';

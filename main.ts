@@ -22,5 +22,11 @@ export const app = defineApp({
       type: "string",
       required: true,
     },
+    skipSSLVerification: {
+      name: "Skip SSL Verification",
+      type: "boolean",
+      required: false,
+      default: false,
+    },
   },
 });

@@ -32,26 +32,34 @@ export const UpdateProxyConnectPATCHRequestsToProxyOfPodNamespaced: AppBlock = {
 
         const baseUrl = `${apiServerUrl}/api/v1/namespaces/${namespace}/pods/${name}/proxy`;
         const url = baseUrl;
-        const requestPayload: any = {};
         
+        if (input.app.config.skipSSLVerification) {
+          process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0;
+        }
         const response = await fetch(url, {
           method: "PATCH",
           headers: {
             "Authorization": `Bearer ${apiToken}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(requestPayload),
         });
 
         if (!response.ok) {
-          throw new Error(`Failed to update resource: ${response.status} ${response.statusText}`);
+          let errorDetails = '';
+          try {
+            const errorResponse = await response.text();
+            errorDetails = errorResponse;
+          } catch (e) {
+            errorDetails = 'Unable to read error response';
+          }
+          throw new Error(`Failed to proxy request: ${response.status} ${response.statusText}. Response: ${errorDetails}`);
         }
 
-        const result = await response.json();
+        const result = await response.text();
         
         await events.emit({
             result,
-            operation: "updated"
+            operation: "proxy_request"
           });
       },
     },

@@ -19,6 +19,9 @@ export const {{blockName}}: AppBlock = {
 
 {{buildUrl}}
         
+        if (input.app.config.skipSSLVerification) {
+          process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0;
+        }
         const response = await fetch(url, {
           method: "{{httpMethod}}",
           headers: {
@@ -28,7 +31,14 @@ export const {{blockName}}: AppBlock = {
         });
 
         if (!response.ok) {
-          throw new Error(\`Failed to {{operationDescription}}: \${response.status} \${response.statusText}\`);
+          let errorDetails = '';
+          try {
+            const errorResponse = await response.text();
+            errorDetails = errorResponse;
+          } catch (e) {
+            errorDetails = 'Unable to read error response';
+          }
+          throw new Error(\`Failed to {{operationDescription}}: \${response.status} \${response.statusText}. Response: \${errorDetails}\`);
         }
 
 {{handleResponse}}
@@ -78,5 +88,24 @@ export const methodTemplates = {
     handleResponse: '        const result = await response.json();',
     emitData: '{\n            result,\n            operation: "updated"\n          }',
     operationDescription: 'update resource'
+  },
+  // Special templates for proxy operations
+  POST_PROXY: {
+    requestBody: '',
+    handleResponse: '        const result = await response.text();',
+    emitData: '{\n            result,\n            operation: "proxy_request"\n          }',
+    operationDescription: 'proxy request'
+  },
+  PUT_PROXY: {
+    requestBody: '',
+    handleResponse: '        const result = await response.text();',
+    emitData: '{\n            result,\n            operation: "proxy_request"\n          }',
+    operationDescription: 'proxy request'
+  },
+  PATCH_PROXY: {
+    requestBody: '',
+    handleResponse: '        const result = await response.text();',
+    emitData: '{\n            result,\n            operation: "proxy_request"\n          }',
+    operationDescription: 'proxy request'
   }
 } as const;

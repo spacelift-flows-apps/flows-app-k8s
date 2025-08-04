@@ -109,6 +109,9 @@ export const ListOrWatchObjectsOfKindNode: AppBlock = {
         const queryString = queryParams.toString();
         const url = queryString ? `${baseUrl}?${queryString}` : baseUrl;
         
+        if (input.app.config.skipSSLVerification) {
+          process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0;
+        }
         const response = await fetch(url, {
           method: "GET",
           headers: {
@@ -118,7 +121,14 @@ export const ListOrWatchObjectsOfKindNode: AppBlock = {
         });
 
         if (!response.ok) {
-          throw new Error(`Failed to retrieve data: ${response.status} ${response.statusText}`);
+          let errorDetails = '';
+          try {
+            const errorResponse = await response.text();
+            errorDetails = errorResponse;
+          } catch (e) {
+            errorDetails = 'Unable to read error response';
+          }
+          throw new Error(`Failed to retrieve data: ${response.status} ${response.statusText}. Response: ${errorDetails}`);
         }
 
         const result = await response.json();

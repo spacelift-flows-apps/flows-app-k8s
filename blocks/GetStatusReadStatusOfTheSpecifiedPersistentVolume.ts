@@ -25,6 +25,9 @@ export const GetStatusReadStatusOfTheSpecifiedPersistentVolume: AppBlock = {
         const baseUrl = `${apiServerUrl}/api/v1/persistentvolumes/${name}/status`;
         const url = baseUrl;
         
+        if (input.app.config.skipSSLVerification) {
+          process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0;
+        }
         const response = await fetch(url, {
           method: "GET",
           headers: {
@@ -34,7 +37,14 @@ export const GetStatusReadStatusOfTheSpecifiedPersistentVolume: AppBlock = {
         });
 
         if (!response.ok) {
-          throw new Error(`Failed to retrieve data: ${response.status} ${response.statusText}`);
+          let errorDetails = '';
+          try {
+            const errorResponse = await response.text();
+            errorDetails = errorResponse;
+          } catch (e) {
+            errorDetails = 'Unable to read error response';
+          }
+          throw new Error(`Failed to retrieve data: ${response.status} ${response.statusText}. Response: ${errorDetails}`);
         }
 
         const result = await response.json();
