@@ -1,4 +1,4 @@
-# {{APP_NAME}} - Flows App
+# k8s - Flows App
 
 For general app development guidance, see @../CLAUDE.md
 

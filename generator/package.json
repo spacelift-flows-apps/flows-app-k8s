@@ -1,0 +1,27 @@
+{
+  "name": "k8s-flow-generator",
+  "version": "1.0.0",
+  "description": "Generator for Kubernetes API flow blocks from OpenAPI schema",
+  "type": "module",
+  "main": "dist/generator.js",
+  "bin": {
+    "k8s-flow-gen": "dist/generator.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/generator.js",
+    "dev": "tsc && node dist/generator.js",
+    "generate:configmaps": "npm run build && node dist/generator.js --resources configmaps --methods GET,PUT,POST,DELETE --output ../blocks",
+    "generate:all": "npm run build && node dist/generator.js --output ../blocks",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@types/node": "^20.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

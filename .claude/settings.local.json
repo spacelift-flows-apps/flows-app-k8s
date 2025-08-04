@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(npm run typecheck:*)",
+      "Bash(mkdir:*)",
+      "Bash(npm install)",
+      "Bash(npm run generate:configmaps:*)",
+      "Bash(npm run build:*)",
+      "Bash(mv:*)",
+      "Bash(cp:*)",
+      "Bash(node:*)",
+      "Bash(rm:*)",
+      "Bash(ls:*)",
+      "Bash(npx tsc:*)",
+      "Bash(find:*)",
+      "Bash(npm run generate:all:*)",
+      "Bash(npm run generate:config:*)",
+      "Bash(grep:*)",
+      "Bash(comm:*)"
+    ],
+    "deny": []
+  }
+}
