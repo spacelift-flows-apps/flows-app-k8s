@@ -41,8 +41,7 @@ export const getResource: AppBlock = {
           process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
         }
 
-        const { apiVersion, kind, name, namespace } =
-          input.event.inputConfig;
+        const { apiVersion, kind, name, namespace } = input.event.inputConfig;
         const token = input.app.config.token as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
 

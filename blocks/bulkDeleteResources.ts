@@ -2,7 +2,8 @@ import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const bulkDeleteResources: AppBlock = {
   name: "Bulk Delete Kubernetes Resources",
-  description: "Delete a single resource by name or multiple resources with optional filtering",
+  description:
+    "Delete a single resource by name or multiple resources with optional filtering",
   category: "Kubernetes",
 
   inputs: {
@@ -24,7 +25,8 @@ export const bulkDeleteResources: AppBlock = {
         },
         name: {
           name: "Resource Name",
-          description: "Name of the specific resource to delete (leave empty for bulk deletion)",
+          description:
+            "Name of the specific resource to delete (leave empty for bulk deletion)",
           type: "string",
           required: false,
         },
@@ -70,15 +72,15 @@ export const bulkDeleteResources: AppBlock = {
           process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
         }
 
-        const { 
-          apiVersion, 
-          kind, 
-          name, 
-          namespace, 
-          labelSelector, 
-          fieldSelector, 
-          gracePeriodSeconds, 
-          propagationPolicy 
+        const {
+          apiVersion,
+          kind,
+          name,
+          namespace,
+          labelSelector,
+          fieldSelector,
+          gracePeriodSeconds,
+          propagationPolicy,
         } = input.event.inputConfig;
         const token = input.app.config.token as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
@@ -92,7 +94,7 @@ export const bulkDeleteResources: AppBlock = {
           const queryParams = new URLSearchParams();
           if (labelSelector) queryParams.append("labelSelector", labelSelector);
           if (fieldSelector) queryParams.append("fieldSelector", fieldSelector);
-          
+
           if (queryParams.toString()) {
             url += `?${queryParams.toString()}`;
           }
@@ -145,11 +147,19 @@ export const bulkDeleteResources: AppBlock = {
           operationType = "single";
         } else {
           // Bulk deletion - response is typically a Status object
-          if (deleteResult.kind === "Status" && deleteResult.status === "Success") {
+          if (
+            deleteResult.kind === "Status" &&
+            deleteResult.status === "Success"
+          ) {
             // For bulk deletions, we get a Status response
             // We need to determine how many were deleted from the details
             if (deleteResult.details && deleteResult.details.name) {
-              deletedItems = [{ name: deleteResult.details.name, kind: deleteResult.details.kind }];
+              deletedItems = [
+                {
+                  name: deleteResult.details.name,
+                  kind: deleteResult.details.kind,
+                },
+              ];
               deletedCount = 1;
             } else {
               // For collection deletions, the count might be in the message or we set it to unknown
@@ -197,9 +207,9 @@ export const bulkDeleteResources: AppBlock = {
         properties: {
           success: { type: "boolean" },
           result: { type: "object" },
-          deletedItems: { 
+          deletedItems: {
             type: "array",
-            items: { type: "object" }
+            items: { type: "object" },
           },
           deletedCount: { type: "number" },
           operationType: { type: "string" },
@@ -211,7 +221,16 @@ export const bulkDeleteResources: AppBlock = {
           fieldSelector: { type: "string" },
           status: { type: "string" },
         },
-        required: ["success", "result", "deletedItems", "deletedCount", "operationType", "kind", "apiVersion", "status"],
+        required: [
+          "success",
+          "result",
+          "deletedItems",
+          "deletedCount",
+          "operationType",
+          "kind",
+          "apiVersion",
+          "status",
+        ],
       },
     },
   },

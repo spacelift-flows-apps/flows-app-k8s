@@ -44,8 +44,7 @@ export const patchResource: AppBlock = {
         },
         patchType: {
           name: "Patch Type",
-          description:
-            "Type of patch to apply (strategic, merge, or json)",
+          description: "Type of patch to apply (strategic, merge, or json)",
           type: "string",
           default: "strategic",
           required: false,
@@ -56,8 +55,14 @@ export const patchResource: AppBlock = {
           process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
         }
 
-        const { apiVersion, kind, name, namespace, patchBody, patchType = "strategic" } =
-          input.event.inputConfig;
+        const {
+          apiVersion,
+          kind,
+          name,
+          namespace,
+          patchBody,
+          patchType = "strategic",
+        } = input.event.inputConfig;
         const token = input.app.config.token as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
 
@@ -74,7 +79,8 @@ export const patchResource: AppBlock = {
           method: "PATCH",
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": contentTypeMap[patchType as keyof typeof contentTypeMap],
+            "Content-Type":
+              contentTypeMap[patchType as keyof typeof contentTypeMap],
             Accept: "application/json",
           },
           body: JSON.stringify(patchBody),

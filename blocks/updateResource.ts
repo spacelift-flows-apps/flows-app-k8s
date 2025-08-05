@@ -80,7 +80,12 @@ export const updateResource: AppBlock = {
           );
         }
 
-        const apiPath = buildApiPath(resourceBody.apiVersion, resourceBody.kind, resourceBody.metadata.namespace, resourceBody.metadata.name);
+        const apiPath = buildApiPath(
+          resourceBody.apiVersion,
+          resourceBody.kind,
+          resourceBody.metadata.namespace,
+          resourceBody.metadata.name,
+        );
         const url = `${apiServerUrl.replace(/\/$/, "")}${apiPath}`;
 
         const response = await fetch(url, {
