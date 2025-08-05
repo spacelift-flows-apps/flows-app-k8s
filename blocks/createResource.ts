@@ -35,7 +35,7 @@ export const createResource: AppBlock = {
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
         let dispatcher;
-        
+
         if (sslCert) {
           const { Agent } = await import("undici");
           dispatcher = new Agent({
@@ -46,7 +46,7 @@ export const createResource: AppBlock = {
         } else if (input.app.config.skipSSLVerification) {
           process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
         }
-        
+
         const resourceBody = input.event.inputConfig.resourceBody;
         const token = input.app.config.token as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
@@ -84,11 +84,11 @@ export const createResource: AppBlock = {
         } catch (fetchError: any) {
           throw new Error(
             `Failed to connect to Kubernetes API server: ${fetchError.message}\n` +
-            `URL: ${url}\n` +
-            `Method: POST\n` +
-            `SSL Cert provided: ${!!sslCert}\n` +
-            `Skip SSL verification: ${!!input.app.config.skipSSLVerification}\n` +
-            `Full error: ${fetchError.stack || fetchError.toString()}`,
+              `URL: ${url}\n` +
+              `Method: POST\n` +
+              `SSL Cert provided: ${!!sslCert}\n` +
+              `Skip SSL verification: ${!!input.app.config.skipSSLVerification}\n` +
+              `Full error: ${fetchError.stack || fetchError.toString()}`,
           );
         }
 
@@ -96,9 +96,9 @@ export const createResource: AppBlock = {
           const errorText = await response.text();
           throw new Error(
             `Failed to create resource: ${response.status} ${response.statusText}: ${errorText}\n` +
-            `URL: ${url}\n` +
-            `Method: POST\n` +
-            `Headers: ${JSON.stringify(response.headers, null, 2)}`,
+              `URL: ${url}\n` +
+              `Method: POST\n` +
+              `Headers: ${JSON.stringify(response.headers, null, 2)}`,
           );
         }
 

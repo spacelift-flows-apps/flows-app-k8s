@@ -54,7 +54,7 @@ export const deleteResource: AppBlock = {
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
         let dispatcher;
-        
+
         if (sslCert) {
           const { Agent } = await import("undici");
           dispatcher = new Agent({
@@ -110,11 +110,11 @@ export const deleteResource: AppBlock = {
         } catch (fetchError: any) {
           throw new Error(
             `Failed to connect to Kubernetes API server: ${fetchError.message}\n` +
-            `URL: ${url}\n` +
-            `Method: DELETE\n` +
-            `SSL Cert provided: ${!!sslCert}\n` +
-            `Skip SSL verification: ${!!input.app.config.skipSSLVerification}\n` +
-            `Full error: ${fetchError.stack || fetchError.toString()}`,
+              `URL: ${url}\n` +
+              `Method: DELETE\n` +
+              `SSL Cert provided: ${!!sslCert}\n` +
+              `Skip SSL verification: ${!!input.app.config.skipSSLVerification}\n` +
+              `Full error: ${fetchError.stack || fetchError.toString()}`,
           );
         }
 
@@ -122,9 +122,9 @@ export const deleteResource: AppBlock = {
           const errorText = await response.text();
           throw new Error(
             `Failed to delete resource: ${response.status} ${response.statusText}: ${errorText}\n` +
-            `URL: ${url}\n` +
-            `Method: DELETE\n` +
-            `Headers: ${JSON.stringify(response.headers, null, 2)}`,
+              `URL: ${url}\n` +
+              `Method: DELETE\n` +
+              `Headers: ${JSON.stringify(response.headers, null, 2)}`,
           );
         }
 
