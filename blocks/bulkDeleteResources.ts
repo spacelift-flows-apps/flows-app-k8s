@@ -168,7 +168,6 @@ export const bulkDeleteResources: AppBlock = {
         }
 
         await events.emit({
-          success: true,
           result: deleteResult,
           deletedItems: deletedItems,
           deletedCount: deletedCount,

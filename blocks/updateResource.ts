@@ -69,7 +69,6 @@ export const updateResource: AppBlock = {
         const updatedResource = await response.json();
 
         await events.emit({
-          success: true,
           resource: updatedResource,
           name: updatedResource.metadata?.name,
           namespace: updatedResource.metadata?.namespace,

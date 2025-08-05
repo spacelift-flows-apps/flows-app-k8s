@@ -97,7 +97,6 @@ export const deleteResource: AppBlock = {
         const deleteResult = await response.json();
 
         await events.emit({
-          success: true,
           result: deleteResult,
           name: name,
           namespace: namespace,

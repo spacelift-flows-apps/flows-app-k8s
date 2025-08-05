@@ -73,7 +73,6 @@ export const listResources: AppBlock = {
         const listResult = await response.json();
 
         await events.emit({
-          success: true,
           kind: listResult.kind,
           apiVersion: listResult.apiVersion,
           items: listResult.items || [],

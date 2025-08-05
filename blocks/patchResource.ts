@@ -88,7 +88,6 @@ export const patchResource: AppBlock = {
         const patchedResource = await response.json();
 
         await events.emit({
-          success: true,
           resource: patchedResource,
           name: patchedResource.metadata?.name,
           namespace: patchedResource.metadata?.namespace,

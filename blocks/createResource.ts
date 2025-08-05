@@ -69,7 +69,6 @@ export const createResource: AppBlock = {
         const createdResource = await response.json();
 
         await events.emit({
-          success: true,
           resource: createdResource,
           name: createdResource.metadata?.name,
           namespace: createdResource.metadata?.namespace,
