@@ -1,4 +1,5 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
+import { buildApiPath, buildApiUrl } from "./utils";
 
 export const createResource: AppBlock = {
   name: "Create Resource",
@@ -67,7 +68,7 @@ export const createResource: AppBlock = {
           resourceBody.kind,
           namespace,
         );
-        const url = `${apiServerUrl.replace(/\/$/, "")}${apiPath}`;
+        const url = buildApiUrl(apiServerUrl, apiPath);
 
         let response;
         try {
@@ -136,80 +137,3 @@ export const createResource: AppBlock = {
     },
   },
 };
-
-function buildApiPath(
-  apiVersion: string,
-  kind: string,
-  namespace?: string,
-): string {
-  const kindLower = kind.toLowerCase();
-  const pluralKind = pluralize(kindLower);
-
-  if (apiVersion === "v1") {
-    if (isNamespaced(kind)) {
-      return `/api/v1/namespaces/${namespace}/${pluralKind}`;
-    } else {
-      return `/api/v1/${pluralKind}`;
-    }
-  } else {
-    const [group, version] = apiVersion.includes("/")
-      ? apiVersion.split("/")
-      : ["", apiVersion];
-    if (isNamespaced(kind)) {
-      return `/apis/${group}/${version}/namespaces/${namespace}/${pluralKind}`;
-    } else {
-      return `/apis/${group}/${version}/${pluralKind}`;
-    }
-  }
-}
-
-function pluralize(word: string): string {
-  const plurals: Record<string, string> = {
-    pod: "pods",
-    service: "services",
-    deployment: "deployments",
-    configmap: "configmaps",
-    secret: "secrets",
-    node: "nodes",
-    namespace: "namespaces",
-    persistentvolume: "persistentvolumes",
-    persistentvolumeclaim: "persistentvolumeclaims",
-    serviceaccount: "serviceaccounts",
-    role: "roles",
-    rolebinding: "rolebindings",
-    clusterrole: "clusterroles",
-    clusterrolebinding: "clusterrolebindings",
-    ingress: "ingresses",
-    networkpolicy: "networkpolicies",
-    daemonset: "daemonsets",
-    statefulset: "statefulsets",
-    replicaset: "replicasets",
-    job: "jobs",
-    cronjob: "cronjobs",
-  };
-
-  return plurals[word] || `${word}s`;
-}
-
-function isNamespaced(kind: string): boolean {
-  const namespacedResources = [
-    "Pod",
-    "Service",
-    "Deployment",
-    "ConfigMap",
-    "Secret",
-    "PersistentVolumeClaim",
-    "ServiceAccount",
-    "Role",
-    "RoleBinding",
-    "Ingress",
-    "NetworkPolicy",
-    "DaemonSet",
-    "StatefulSet",
-    "ReplicaSet",
-    "Job",
-    "CronJob",
-  ];
-
-  return namespacedResources.includes(kind);
-}
