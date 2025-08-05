@@ -23,6 +23,11 @@ export const app = defineApp({
       required: true,
       default: "https://kubernetes.default.svc",
     },
+    sslCert: {
+      name: "SSL cluster cert",
+      type: "string",
+      required: false,
+    },
     skipSSLVerification: {
       name: "Skip SSL Verification",
       type: "boolean",

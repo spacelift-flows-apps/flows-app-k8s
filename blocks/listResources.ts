@@ -46,7 +46,17 @@ export const listResources: AppBlock = {
         },
       },
       onEvent: async (input) => {
-        if (input.app.config.skipSSLVerification) {
+        const sslCert = input.app.config.sslCert as string;
+        let dispatcher;
+        
+        if (sslCert) {
+          const { Agent } = await import("undici");
+          dispatcher = new Agent({
+            connect: {
+              ca: sslCert,
+            },
+          });
+        } else if (input.app.config.skipSSLVerification) {
           process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
         }
 
@@ -66,18 +76,34 @@ export const listResources: AppBlock = {
           url += `?${queryParams.toString()}`;
         }
 
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        });
+        let response;
+        try {
+          response = await fetch(url, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/json",
+            },
+            ...(dispatcher && { dispatcher }),
+          });
+        } catch (fetchError: any) {
+          throw new Error(
+            `Failed to connect to Kubernetes API server: ${fetchError.message}\n` +
+            `URL: ${url}\n` +
+            `Method: GET\n` +
+            `SSL Cert provided: ${!!sslCert}\n` +
+            `Skip SSL verification: ${!!input.app.config.skipSSLVerification}\n` +
+            `Full error: ${fetchError.stack || fetchError.toString()}`,
+          );
+        }
 
         if (!response.ok) {
           const errorText = await response.text();
           throw new Error(
-            `Failed to list resources: ${response.status} ${response.statusText}: ${errorText}`,
+            `Failed to list resources: ${response.status} ${response.statusText}: ${errorText}\n` +
+            `URL: ${url}\n` +
+            `Method: GET\n` +
+            `Headers: ${JSON.stringify(response.headers, null, 2)}`,
           );
         }
 
