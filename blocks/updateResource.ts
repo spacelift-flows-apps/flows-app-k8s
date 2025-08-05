@@ -8,33 +8,6 @@ export const updateResource: AppBlock = {
   inputs: {
     default: {
       config: {
-        // apiVersion: {
-        //   name: "API Version",
-        //   description:
-        //     "Kubernetes API version (e.g., 'v1', 'apps/v1', 'extensions/v1beta1')",
-        //   type: "string",
-        //   required: true,
-        // },
-        // kind: {
-        //   name: "Resource Kind",
-        //   description:
-        //     "Kubernetes resource kind (e.g., 'Pod', 'Service', 'Deployment')",
-        //   type: "string",
-        //   required: true,
-        // },
-        // name: {
-        //   name: "Resource Name",
-        //   description: "Name of the resource to update",
-        //   type: "string",
-        //   required: true,
-        // },
-        // namespace: {
-        //   name: "Namespace",
-        //   description:
-        //     "Namespace of the resource (leave empty for cluster-scoped resources)",
-        //   type: "string",
-        //   required: false,
-        // },
         resourceBody: {
           name: "Resource Body",
           description:
