@@ -1,5 +1,5 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
-import { buildApiPath, buildApiUrl } from "./utils";
+import { makeK8sRequest } from "./utils";
 
 export const patchResource: AppBlock = {
   name: "Patch Resource",
@@ -53,18 +53,6 @@ export const patchResource: AppBlock = {
       },
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
-        let dispatcher;
-
-        if (sslCert) {
-          const { Agent } = await import("undici");
-          dispatcher = new Agent({
-            connect: {
-              ca: sslCert,
-            },
-          });
-        } else if (input.app.config.skipSSLVerification) {
-          process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
-        }
 
         const {
           apiVersion,
@@ -77,48 +65,25 @@ export const patchResource: AppBlock = {
         const token = input.app.config.token as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
 
-        const apiPath = buildApiPath(apiVersion, kind, namespace, name);
-        const url = buildApiUrl(apiServerUrl, apiPath);
-
         const contentTypeMap = {
           strategic: "application/strategic-merge-patch+json",
           merge: "application/merge-patch+json",
           json: "application/json-patch+json",
         };
 
-        let response;
-        try {
-          response = await fetch(url, {
-            method: "PATCH",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type":
-                contentTypeMap[patchType as keyof typeof contentTypeMap],
-              Accept: "application/json",
-            },
-            body: JSON.stringify(patchBody),
-            ...(dispatcher && { dispatcher }),
-          });
-        } catch (fetchError: any) {
-          throw new Error(
-            `Failed to connect to Kubernetes API server: ${fetchError.message}\n` +
-              `URL: ${url}\n` +
-              `Method: PATCH\n` +
-              `SSL Cert provided: ${!!sslCert}\n` +
-              `Skip SSL verification: ${!!input.app.config.skipSSLVerification}\n` +
-              `Full error: ${fetchError.stack || fetchError.toString()}`,
-          );
-        }
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(
-            `Failed to patch resource: ${response.status} ${response.statusText}: ${errorText}\n` +
-              `URL: ${url}\n` +
-              `Method: PATCH\n` +
-              `Headers: ${JSON.stringify(response.headers, null, 2)}`,
-          );
-        }
+        const response = await makeK8sRequest({
+          sslCert: sslCert,
+          token: token,
+          resourceBody: patchBody,
+          skipSSLVerification: !!input.app.config.skipSSLVerification,
+          method: "PATCH",
+          contentType: contentTypeMap[patchType as keyof typeof contentTypeMap],
+          apiVersion: apiVersion,
+          kind: kind,
+          namespace: namespace,
+          name: name,
+          apiServerUrl: apiServerUrl,
+        });
 
         const patchedResource = await response.json();
 

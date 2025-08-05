@@ -1,5 +1,5 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
-import { buildApiPath, buildApiUrl } from "./utils";
+import { makeK8sRequest } from "./utils";
 
 export const updateResource: AppBlock = {
   name: "Update Resource (PUT)",
@@ -35,18 +35,6 @@ export const updateResource: AppBlock = {
       },
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
-        let dispatcher;
-
-        if (sslCert) {
-          const { Agent } = await import("undici");
-          dispatcher = new Agent({
-            connect: {
-              ca: sslCert,
-            },
-          });
-        } else if (input.app.config.skipSSLVerification) {
-          process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
-        }
 
         const resourceBody = input.event.inputConfig.resourceBody;
 
@@ -64,51 +52,29 @@ export const updateResource: AppBlock = {
           );
         }
 
-        const apiPath = buildApiPath(
-          resourceBody.apiVersion,
-          resourceBody.kind,
-          resourceBody.metadata.namespace,
-          resourceBody.metadata.name,
-        );
-        const url = buildApiUrl(apiServerUrl, apiPath);
-
-        let response;
-        try {
-          response = await fetch(url, {
-            method: "PUT",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(resourceBody),
-            ...(dispatcher && { dispatcher }),
-          });
-        } catch (fetchError: any) {
-          throw new Error(
-            `Failed to connect to Kubernetes API server: ${fetchError.message}\n` +
-              `URL: ${url}\n` +
-              `Method: PUT\n` +
-              `SSL Cert provided: ${!!sslCert}\n` +
-              `Skip SSL verification: ${!!input.app.config.skipSSLVerification}\n` +
-              `Full error: ${fetchError.stack || fetchError.toString()}`,
-          );
-        }
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(
-            `Failed to update resource: ${response.status} ${response.statusText}: ${errorText}\n` +
-              `URL: ${url}\n` +
-              `Method: PUT\n` +
-              `Headers: ${JSON.stringify(response.headers, null, 2)}`,
-          );
-        }
+        const response = await makeK8sRequest({
+          sslCert: sslCert,
+          token: token,
+          resourceBody: resourceBody,
+          skipSSLVerification: !!input.app.config.skipSSLVerification,
+          method: "PUT",
+          contentType: "application/json",
+          apiVersion: resourceBody.apiVersion,
+          kind: resourceBody.kind,
+          namespace: resourceBody.metadata.namespace,
+          name: resourceBody.metadata.name,
+          apiServerUrl: apiServerUrl,
+        });
 
         const updatedResource = await response.json();
 
         await events.emit({
           success: true,
           resource: updatedResource,
+          name: updatedResource.metadata?.name,
+          namespace: updatedResource.metadata?.namespace,
+          kind: updatedResource.kind,
+          apiVersion: updatedResource.apiVersion,
         });
       },
     },

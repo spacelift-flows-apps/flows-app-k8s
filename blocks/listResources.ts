@@ -1,5 +1,5 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
-import { buildApiPath, buildApiUrl } from "./utils";
+import { makeK8sRequest } from "./utils";
 
 export const listResources: AppBlock = {
   name: "List Resources",
@@ -47,65 +47,28 @@ export const listResources: AppBlock = {
       },
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
-        let dispatcher;
-
-        if (sslCert) {
-          const { Agent } = await import("undici");
-          dispatcher = new Agent({
-            connect: {
-              ca: sslCert,
-            },
-          });
-        } else if (input.app.config.skipSSLVerification) {
-          process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
-        }
 
         const { apiVersion, kind, namespace, labelSelector, fieldSelector } =
           input.event.inputConfig;
         const token = input.app.config.token as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
 
-        const apiPath = buildApiPath(apiVersion, kind, namespace);
-        let url = buildApiUrl(apiServerUrl, apiPath);
-
         const queryParams = new URLSearchParams();
         if (labelSelector) queryParams.append("labelSelector", labelSelector);
         if (fieldSelector) queryParams.append("fieldSelector", fieldSelector);
 
-        if (queryParams.toString()) {
-          url += `?${queryParams.toString()}`;
-        }
-
-        let response;
-        try {
-          response = await fetch(url, {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/json",
-            },
-            ...(dispatcher && { dispatcher }),
-          });
-        } catch (fetchError: any) {
-          throw new Error(
-            `Failed to connect to Kubernetes API server: ${fetchError.message}\n` +
-              `URL: ${url}\n` +
-              `Method: GET\n` +
-              `SSL Cert provided: ${!!sslCert}\n` +
-              `Skip SSL verification: ${!!input.app.config.skipSSLVerification}\n` +
-              `Full error: ${fetchError.stack || fetchError.toString()}`,
-          );
-        }
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(
-            `Failed to list resources: ${response.status} ${response.statusText}: ${errorText}\n` +
-              `URL: ${url}\n` +
-              `Method: GET\n` +
-              `Headers: ${JSON.stringify(response.headers, null, 2)}`,
-          );
-        }
+        const response = await makeK8sRequest({
+          sslCert: sslCert,
+          token: token,
+          resourceBody: null,
+          skipSSLVerification: !!input.app.config.skipSSLVerification,
+          method: "GET",
+          apiVersion: apiVersion,
+          kind: kind,
+          namespace: namespace,
+          apiServerUrl: apiServerUrl,
+          urlSearchParams: queryParams,
+        });
 
         const listResult = await response.json();
 

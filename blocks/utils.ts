@@ -26,6 +26,46 @@ export function buildApiUrl(apiServerUrl: string, apiPath: string): string {
 }
 
 /**
+ * Creates an HTTP dispatcher for secure communication with Kubernetes API
+ *
+ * @param sslCert - PEM-formatted SSL certificate string for the Kubernetes API server
+ * @param skipSSLVerification - Whether to skip SSL certificate verification
+ * @returns Promise resolving to an undici Agent dispatcher, or undefined if no SSL configuration
+ *
+ * @example
+ * ```typescript
+ * // With SSL certificate
+ * const dispatcher = await createHttpDispatcher(pemCert, false);
+ *
+ * // Skip SSL verification (for development)
+ * const dispatcher = await createHttpDispatcher(null, true);
+ *
+ * // Use in fetch request
+ * fetch(url, {
+ *   method: "GET",
+ *   ...(dispatcher && { dispatcher })
+ * });
+ * ```
+ */
+export async function createHttpDispatcher(
+  sslCert: string | null | undefined,
+  skipSSLVerification: boolean,
+): Promise<any | undefined> {
+  if (sslCert) {
+    const { Agent } = await import("undici");
+    return new Agent({
+      connect: {
+        ca: sslCert,
+      },
+    });
+  } else if (skipSSLVerification) {
+    process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
+  }
+
+  return undefined;
+}
+
+/**
  * Builds the Kubernetes API path for a given resource
  *
  * @param apiVersion - Kubernetes API version (e.g., 'v1', 'apps/v1', 'extensions/v1beta1')
@@ -123,4 +163,88 @@ export function isNamespaced(kind: string): boolean {
   ];
 
   return namespacedResources.includes(kind);
+}
+
+type K8sRequestParams = {
+  sslCert?: string;
+  token: string;
+  resourceBody?: object | string | null;
+  skipSSLVerification: boolean;
+  method: string;
+  contentType?: string;
+  apiVersion: string;
+  kind: string;
+  namespace?: string;
+  name?: string;
+  apiServerUrl: string;
+  urlSearchParams?: URLSearchParams;
+};
+
+export async function makeK8sRequest(params: K8sRequestParams) {
+  const dispatcher = await createHttpDispatcher(
+    params.sslCert,
+    params.skipSSLVerification,
+  );
+
+  const apiPath = buildApiPath(
+    params.apiVersion,
+    params.kind,
+    params.namespace,
+    params.name,
+  );
+  let url = buildApiUrl(params.apiServerUrl, apiPath);
+
+  if (params.urlSearchParams && params.urlSearchParams.toString()) {
+    url += `?${params.urlSearchParams.toString()}`;
+  }
+
+  let response;
+  try {
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${params.token}`,
+      Accept: "application/json",
+    };
+
+    if (params.contentType) {
+      headers["Content-Type"] = params.contentType;
+    }
+
+    const fetchOptions: any = {
+      method: params.method,
+      headers,
+    };
+
+    if (params.resourceBody !== null && params.resourceBody !== undefined) {
+      fetchOptions.body =
+        typeof params.resourceBody === "string"
+          ? params.resourceBody
+          : JSON.stringify(params.resourceBody);
+    }
+
+    if (dispatcher) {
+      fetchOptions.dispatcher = dispatcher;
+    }
+
+    response = await fetch(url, fetchOptions);
+  } catch (fetchError: any) {
+    throw new Error(
+      `Failed to connect to Kubernetes API server: ${fetchError.message}\n` +
+        `URL: ${url}\n` +
+        `Method: ${params.method}\n` +
+        `SSL Cert provided: ${!!params.sslCert}\n` +
+        `Skip SSL verification: ${params.skipSSLVerification}\n` +
+        `Full error: ${fetchError.stack || fetchError.toString()}`,
+    );
+  }
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(
+      `Kubernetes API request failed: ${response.status} ${response.statusText}: ${errorText}\n` +
+        `URL: ${url}\n` +
+        `Method: ${params.method}\n` +
+        `Headers: ${JSON.stringify(response.headers, null, 2)}`,
+    );
+  }
+  return response;
 }
