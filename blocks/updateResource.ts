@@ -1,8 +1,8 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const updateResource: AppBlock = {
-  name: "Update Kubernetes Resource (PUT)",
-  description: "Replace a Kubernetes resource completely with new definition",
+  name: "Update Resource (PUT)",
+  description: "Replace a resource completely with new definition",
   category: "Kubernetes",
 
   inputs: {

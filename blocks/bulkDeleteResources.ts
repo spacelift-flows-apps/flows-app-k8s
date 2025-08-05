@@ -1,7 +1,7 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const bulkDeleteResources: AppBlock = {
-  name: "Bulk Delete Kubernetes Resources",
+  name: "Bulk Delete Resources",
   description:
     "Delete a single resource by name or multiple resources with optional filtering",
   category: "Kubernetes",

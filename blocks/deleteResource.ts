@@ -1,8 +1,8 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const deleteResource: AppBlock = {
-  name: "Delete Kubernetes Resource",
-  description: "Delete a specific Kubernetes resource by name",
+  name: "Delete Resource",
+  description: "Delete a specific resource by name",
   category: "Kubernetes",
 
   inputs: {

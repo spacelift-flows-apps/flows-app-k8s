@@ -1,8 +1,8 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const createResource: AppBlock = {
-  name: "Create Kubernetes Resource",
-  description: "Create any Kubernetes resource with a complete resource body",
+  name: "Create Resource",
+  description: "Create any resource with a complete resource body",
   category: "Kubernetes",
 
   inputs: {

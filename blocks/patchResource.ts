@@ -1,8 +1,8 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 
 export const patchResource: AppBlock = {
-  name: "Patch Kubernetes Resource",
-  description: "Apply partial updates to a Kubernetes resource using PATCH",
+  name: "Patch Resource",
+  description: "Apply partial updates to a resource using PATCH",
   category: "Kubernetes",
 
   inputs: {
