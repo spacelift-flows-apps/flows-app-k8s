@@ -15,7 +15,13 @@
  * 3. Export it for type safety and external use
  */
 
-import { exampleBlock } from "./exampleBlock";
+import {createResource} from "./createResource";
+import {listResources} from "./listResources";
+import {updateResource} from "./updateResource";
+import {patchResource} from "./patchResource";
+import {deleteResource} from "./deleteResource";
+import {getResource} from "./getResource";
+import {bulkDeleteResources} from "./bulkDeleteResources";
 
 /**
  * Dictionary of all available blocks
@@ -23,10 +29,14 @@ import { exampleBlock } from "./exampleBlock";
  * Value: block definition
  */
 export const blocks = {
-  example: exampleBlock,
-  // Add more blocks here:
-  // myNewBlock: myNewBlock,
+    createResource: createResource,
+    listResources: listResources,
+    updateResource: updateResource,
+    patchResource: patchResource,
+    deleteResource: deleteResource,
+    getResource: getResource,
+    bulkDeleteResources: bulkDeleteResources,
 } as const;
 
 // Named exports for individual blocks (optional, for external imports)
-export { exampleBlock };
+export {createResource, listResources, updateResource, patchResource, deleteResource, getResource, bulkDeleteResources};
