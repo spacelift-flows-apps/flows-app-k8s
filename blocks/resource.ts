@@ -105,7 +105,7 @@ function getResourceStatus(resource: any): AppLifecycleStatus {
   }
 
   // If resource exists but status is unclear, assume it's ready
-  return "in_progress";
+  return "ready";
 }
 
 export const resourceBlock: AppBlock = {
@@ -262,88 +262,84 @@ export const resourceBlock: AppBlock = {
       });
     }
 
-    try {
-      // Try to get existing manifest from KV store
-      const existingData = await kv.app.get(resourceKey);
+    // Try to get existing manifest from KV store
+    const existingData = await kv.app.get(resourceKey);
 
-      if (existingData.value === undefined) {
-        // Manifest doesn't exist in KV - store it and create resource
-        await kv.app.set({
-          key: resourceKey,
-          value: {
-            manifest: resourceBody,
-            hash: resourceHash,
-            lastSync: new Date().toISOString(),
-          },
-        });
-        return await createResource();
-      }
-      const storedData = existingData.value as any;
+    if (existingData.value === undefined) {
+      // Manifest doesn't exist in KV - store it and create resource
+      await kv.app.set({
+        key: resourceKey,
+        value: {
+          manifest: resourceBody,
+          hash: resourceHash,
+          lastSync: new Date().toISOString(),
+        },
+      });
+      return await createResource();
+    }
+    const storedData = existingData.value as any;
 
-      if (storedData.hash !== resourceHash) {
-        // Manifest changed - update KV and resource
-        await kv.app.set({
-          key: resourceKey,
-          value: {
-            manifest: resourceBody,
-            hash: resourceHash,
-            lastSync: new Date().toISOString(),
-          },
-        });
-        try {
-          await getResource();
-          return await updateResource();
-        } catch (error: any) {
-          if (error instanceof NotFoundError) {
-            try {
-              console.log(`Resource not found, recreating: `, error);
-              return await createResource();
-            } catch (error: any) {
-              console.error(`Error updating resource: `, error);
-              return {
-                newStatus: "failed",
-              };
-            }
-          } else {
-            console.error(`Error getting resource: `, error);
-            return {
-              newStatus: "failed",
-            };
-          }
-        }
-      }
-
+    if (storedData.hash !== resourceHash) {
+      // Manifest changed - update KV and resource
+      await kv.app.set({
+        key: resourceKey,
+        value: {
+          manifest: resourceBody,
+          hash: resourceHash,
+          lastSync: new Date().toISOString(),
+        },
+      });
       try {
-        const getResponse = await getResource();
-
-        const finalResource = await getResponse.json();
-        return {
-          newStatus: getResourceStatus(finalResource),
-        };
+        await getResource();
+        return await updateResource();
       } catch (error: any) {
         if (error instanceof NotFoundError) {
           try {
-            console.error(`Resource not found, recreating: `, error);
+            console.log(`Resource not found, recreating: `, error);
             return await createResource();
           } catch (error: any) {
-            console.error(`Error creating resource: `, error);
+            console.error(`Error recreating resource: `, error);
             return {
               newStatus: "failed",
+              customStatusDescription: "failed to recreate resource: " + error,
             };
           }
         } else {
-          console.error(`Error getting resource: `, error);
+          console.error(`Error updating resource: `, error);
           return {
             newStatus: "failed",
+            customStatusDescription: "failed to update resource: " + error,
           };
         }
       }
-    } catch (kvError: any) {
-      console.error(`Error from  kv store: `, kvError);
+    }
 
+    try {
+      const getResponse = await getResource();
+
+      const finalResource = await getResponse.json();
       return {
-        newStatus: "failed",
+        newStatus: getResourceStatus(finalResource),
       };
+    } catch (error: any) {
+      if (error instanceof NotFoundError) {
+        try {
+          console.error(`Resource not found, recreating: `, error);
+          return await createResource();
+        } catch (error: any) {
+          console.error(`Error creating resource: `, error);
+          return {
+            newStatus: "failed",
+            customStatusDescription: "failed to create resource: " + error,
+          };
+        }
+      } else {
+        console.error(`Error getting resource: `, error);
+        return {
+          newStatus: "failed",
+          customStatusDescription: "failed to get resource: " + error,
+        };
+      }
     }
   },
 };
