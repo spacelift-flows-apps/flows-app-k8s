@@ -202,6 +202,7 @@ export const resourceBlock: AppBlock = {
 
     const namespace = resourceBody.metadata.namespace || "default";
     const resourceKey = `k8s-resource`;
+    resourceBody.metadata["app.kubernetes.io/managed-by"] = "spaceflows";
 
     // Create a hash of the resource body to detect changes
     const resourceHash = createHash("sha256")
@@ -280,6 +281,22 @@ export const resourceBlock: AppBlock = {
     const storedData = existingData.value as any;
 
     if (storedData.hash !== resourceHash) {
+      const identifierComparison = compareResourceIdentifiers(storedData.manifest, resourceBody);
+      
+      if (!identifierComparison.equal) {
+        const changeDetails = identifierComparison.differences
+          .map(diff => `${diff.field}: "${diff.oldValue}" → "${diff.newValue}"`)
+          .join(", ");
+        
+        const errorMessage = `Resource identifiers cannot be changed. Changes detected: ${changeDetails}. Please create a new block for this resource.`;
+        
+        console.error(errorMessage);
+        return {
+          newStatus: "failed",
+          customStatusDescription: errorMessage,
+        };
+      }
+
       // Manifest changed - update KV and resource
       await kv.app.set({
         key: resourceKey,
@@ -324,7 +341,7 @@ export const resourceBlock: AppBlock = {
     } catch (error: any) {
       if (error instanceof NotFoundError) {
         try {
-          console.error(`Resource not found, recreating: `, error);
+          console.log(`Resource not found, recreating: `, error);
           return await createResource();
         } catch (error: any) {
           console.error(`Error creating resource: `, error);
@@ -343,3 +360,62 @@ export const resourceBlock: AppBlock = {
     }
   },
 };
+
+interface ResourceIdentifierComparison {
+  equal: boolean;
+  differences: {
+    field: string;
+    oldValue: string;
+    newValue: string;
+  }[];
+}
+
+function compareResourceIdentifiers(oldData: any, newData: any): ResourceIdentifierComparison {
+  const differences = [];
+  
+  const oldNamespace = oldData.metadata?.namespace || "default";
+  const newNamespace = newData.metadata?.namespace || "default";
+  const oldName = oldData.metadata?.name;
+  const newName = newData.metadata?.name;
+  const oldKind = oldData.kind;
+  const newKind = newData.kind;
+  const oldApiVersion = oldData.apiVersion;
+  const newApiVersion = newData.apiVersion;
+
+  if (oldName !== newName) {
+    differences.push({
+      field: "metadata.name",
+      oldValue: oldName || "undefined",
+      newValue: newName || "undefined"
+    });
+  }
+  
+  if (oldNamespace !== newNamespace) {
+    differences.push({
+      field: "metadata.namespace", 
+      oldValue: oldNamespace,
+      newValue: newNamespace
+    });
+  }
+  
+  if (oldKind !== newKind) {
+    differences.push({
+      field: "kind",
+      oldValue: oldKind || "undefined",
+      newValue: newKind || "undefined"
+    });
+  }
+  
+  if (oldApiVersion !== newApiVersion) {
+    differences.push({
+      field: "apiVersion",
+      oldValue: oldApiVersion || "undefined", 
+      newValue: newApiVersion || "undefined"
+    });
+  }
+
+  return {
+    equal: differences.length === 0,
+    differences
+  };
+}
