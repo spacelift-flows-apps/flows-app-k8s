@@ -293,7 +293,7 @@ export const resourceBlock: AppBlock = {
           )
           .join(", ");
 
-        const errorMessage = `Resource identifiers cannot be changed. Changes detected: ${changeDetails}. Please create a new block for this resource.`;
+        const errorMessage = `Resource identifiers cannot be changed. Changes detected: ${changeDetails}. Please create a new block for this resource, or undo the changes.`;
 
         console.error(errorMessage);
         return {
