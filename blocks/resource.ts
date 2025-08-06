@@ -281,15 +281,20 @@ export const resourceBlock: AppBlock = {
     const storedData = existingData.value as any;
 
     if (storedData.hash !== resourceHash) {
-      const identifierComparison = compareResourceIdentifiers(storedData.manifest, resourceBody);
-      
+      const identifierComparison = compareResourceIdentifiers(
+        storedData.manifest,
+        resourceBody,
+      );
+
       if (!identifierComparison.equal) {
         const changeDetails = identifierComparison.differences
-          .map(diff => `${diff.field}: "${diff.oldValue}" → "${diff.newValue}"`)
+          .map(
+            (diff) => `${diff.field}: "${diff.oldValue}" → "${diff.newValue}"`,
+          )
           .join(", ");
-        
+
         const errorMessage = `Resource identifiers cannot be changed. Changes detected: ${changeDetails}. Please create a new block for this resource.`;
-        
+
         console.error(errorMessage);
         return {
           newStatus: "failed",
@@ -370,9 +375,12 @@ interface ResourceIdentifierComparison {
   }[];
 }
 
-function compareResourceIdentifiers(oldData: any, newData: any): ResourceIdentifierComparison {
+function compareResourceIdentifiers(
+  oldData: any,
+  newData: any,
+): ResourceIdentifierComparison {
   const differences = [];
-  
+
   const oldNamespace = oldData.metadata?.namespace || "default";
   const newNamespace = newData.metadata?.namespace || "default";
   const oldName = oldData.metadata?.name;
@@ -386,36 +394,36 @@ function compareResourceIdentifiers(oldData: any, newData: any): ResourceIdentif
     differences.push({
       field: "metadata.name",
       oldValue: oldName || "undefined",
-      newValue: newName || "undefined"
+      newValue: newName || "undefined",
     });
   }
-  
+
   if (oldNamespace !== newNamespace) {
     differences.push({
-      field: "metadata.namespace", 
+      field: "metadata.namespace",
       oldValue: oldNamespace,
-      newValue: newNamespace
+      newValue: newNamespace,
     });
   }
-  
+
   if (oldKind !== newKind) {
     differences.push({
       field: "kind",
       oldValue: oldKind || "undefined",
-      newValue: newKind || "undefined"
+      newValue: newKind || "undefined",
     });
   }
-  
+
   if (oldApiVersion !== newApiVersion) {
     differences.push({
       field: "apiVersion",
-      oldValue: oldApiVersion || "undefined", 
-      newValue: newApiVersion || "undefined"
+      oldValue: oldApiVersion || "undefined",
+      newValue: newApiVersion || "undefined",
     });
   }
 
   return {
     equal: differences.length === 0,
-    differences
+    differences,
   };
 }
