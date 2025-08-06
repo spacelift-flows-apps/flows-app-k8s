@@ -62,7 +62,6 @@ export const createResource: AppBlock = {
           apiVersion: resourceBody.apiVersion,
           kind: resourceBody.kind,
           namespace: namespace,
-          name: resourceBody.metadata.name,
           apiServerUrl: apiServerUrl,
         });
 

@@ -22,6 +22,7 @@ import { patchResource } from "./patchResource";
 import { deleteResource } from "./deleteResource";
 import { getResource } from "./getResource";
 import { bulkDeleteResources } from "./bulkDeleteResources";
+import { resourceBlock } from "./resource";
 
 /**
  * Dictionary of all available blocks
@@ -36,6 +37,7 @@ export const blocks = {
   deleteResource: deleteResource,
   getResource: getResource,
   bulkDeleteResources: bulkDeleteResources,
+  resource: resourceBlock,
 } as const;
 
 // Named exports for individual blocks (optional, for external imports)
@@ -47,4 +49,5 @@ export {
   deleteResource,
   getResource,
   bulkDeleteResources,
+  resourceBlock,
 };
