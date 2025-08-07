@@ -8,6 +8,9 @@ import {
 import { makeK8sRequest, NotFoundError } from "./utils";
 import { createHash } from "crypto";
 
+const resourceKey = `k8s-resource`;
+
+
 // Helper function to determine resource status from Kubernetes response
 function getResourceStatus(resource: any): AppLifecycleStatus {
   if (!resource) return "failed";
@@ -140,35 +143,24 @@ export const resourceBlock: AppBlock = {
 
   async onDrain(input: EntityInput): Promise<EntityLifecycleCallbackOutput> {
     const sslCert = input.app.config.sslCert as string;
-    const resourceBody = input.block.config.resourceBody;
     const token = input.app.config.token as string;
     const apiServerUrl = input.app.config.apiServerUrl as string;
 
-    if (
-      !resourceBody.apiVersion ||
-      !resourceBody.kind ||
-      !resourceBody.metadata?.name
-    ) {
-      return {
-        newStatus: "failed",
-        customStatusDescription:
-          "Resource body must include apiVersion, kind, and metadata.name",
-      };
-    }
+    const kvValue = await kv.block.get(resourceKey);
 
-    const namespace = resourceBody.metadata.namespace || "default";
-
-    try {
+      const resource = kvValue.value.resource;
+      const namespace = resource.metadata.namespace || "default";
+      try {
       await makeK8sRequest({
         sslCert: sslCert,
         token: token,
         resourceBody: null,
         skipSSLVerification: !!input.app.config.skipSSLVerification,
         method: "DELETE",
-        apiVersion: resourceBody.apiVersion,
-        kind: resourceBody.kind,
+        apiVersion: resource.apiVersion,
+        kind: resource.kind,
         namespace: namespace,
-        name: resourceBody.metadata.name,
+        name: resource.metadata.name,
         apiServerUrl: apiServerUrl,
       });
       return {
@@ -201,7 +193,6 @@ export const resourceBlock: AppBlock = {
     }
 
     const namespace = resourceBody.metadata.namespace || "default";
-    const resourceKey = `k8s-resource`;
     resourceBody.metadata["app.kubernetes.io/managed-by"] = "spaceflows";
 
     // Create a hash of the resource body to detect changes
@@ -264,11 +255,11 @@ export const resourceBlock: AppBlock = {
     }
 
     // Try to get existing manifest from KV store
-    const existingData = await kv.app.get(resourceKey);
+    const existingData = await kv.block.get(resourceKey);
 
     if (existingData.value === undefined) {
       // Manifest doesn't exist in KV - store it and create resource
-      await kv.app.set({
+      await kv.block.set({
         key: resourceKey,
         value: {
           manifest: resourceBody,
@@ -303,7 +294,7 @@ export const resourceBlock: AppBlock = {
       }
 
       // Manifest changed - update KV and resource
-      await kv.app.set({
+      await kv.block.set({
         key: resourceKey,
         value: {
           manifest: resourceBody,
