@@ -10,7 +10,6 @@ import { createHash } from "crypto";
 
 const resourceKey = `k8s-resource`;
 
-
 // Helper function to determine resource status from Kubernetes response
 function getResourceStatus(resource: any): AppLifecycleStatus {
   if (!resource) return "failed";
@@ -148,9 +147,9 @@ export const resourceBlock: AppBlock = {
 
     const kvValue = await kv.block.get(resourceKey);
 
-      const resource = kvValue.value.resource;
-      const namespace = resource.metadata.namespace || "default";
-      try {
+    const resource = kvValue.value.resource;
+    const namespace = resource.metadata.namespace || "default";
+    try {
       await makeK8sRequest({
         sslCert: sslCert,
         token: token,
