@@ -1,6 +1,8 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 import { makeK8sRequest } from "./utils";
 
+import yaml from "js-yaml";
+
 export const createResource: AppBlock = {
   name: "Create Resource",
   description: "Create any resource with a complete resource body",
@@ -12,23 +14,30 @@ export const createResource: AppBlock = {
         resourceBody: {
           name: "Resource Body",
           description:
-            "Complete Kubernetes resource definition (JSON object with apiVersion, kind, metadata, spec)",
+            "Complete Kubernetes resource definition (JSON object with apiVersion, kind, metadata, spec OR YAML string)",
           type: {
-            type: "object",
-            properties: {
-              apiVersion: { type: "string" },
-              kind: { type: "string" },
-              metadata: {
+            anyOf: [
+              {
                 type: "object",
                 properties: {
-                  name: { type: "string" },
-                  namespace: { type: "string" },
+                  apiVersion: { type: "string" },
+                  kind: { type: "string" },
+                  metadata: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string" },
+                      namespace: { type: "string" },
+                    },
+                    required: ["name"],
+                  },
+                  spec: { type: "object" },
                 },
-                required: ["name"],
+                required: ["apiVersion", "kind", "metadata"],
               },
-              spec: { type: "object" },
-            },
-            required: ["apiVersion", "kind", "metadata"],
+              {
+                type: "string",
+              },
+            ],
           },
           required: true,
         },
@@ -36,9 +45,13 @@ export const createResource: AppBlock = {
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
 
-        const resourceBody = input.event.inputConfig.resourceBody;
+        let resourceBody = input.event.inputConfig.resourceBody;
         const token = input.app.config.token as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
+
+        if (typeof input.event.inputConfig.resourceBody === "string") {
+          resourceBody = yaml.load(input.event.inputConfig.resourceBody);
+        }
 
         if (
           !resourceBody.apiVersion ||
