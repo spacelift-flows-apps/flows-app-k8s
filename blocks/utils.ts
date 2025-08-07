@@ -180,6 +180,13 @@ type K8sRequestParams = {
   urlSearchParams?: URLSearchParams;
 };
 
+export class NotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NotFoundError";
+  }
+}
+
 export async function makeK8sRequest(params: K8sRequestParams) {
   const dispatcher = await createHttpDispatcher(
     params.sslCert,
@@ -199,12 +206,11 @@ export async function makeK8sRequest(params: K8sRequestParams) {
   }
 
   let response;
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${params.token}`,
+    Accept: "application/json",
+  };
   try {
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${params.token}`,
-      Accept: "application/json",
-    };
-
     if (params.contentType) {
       headers["Content-Type"] = params.contentType;
     }
@@ -224,7 +230,6 @@ export async function makeK8sRequest(params: K8sRequestParams) {
     if (dispatcher) {
       fetchOptions.dispatcher = dispatcher;
     }
-
     response = await fetch(url, fetchOptions);
   } catch (fetchError: any) {
     throw new Error(
@@ -239,11 +244,18 @@ export async function makeK8sRequest(params: K8sRequestParams) {
 
   if (!response.ok) {
     const errorText = await response.text();
+    if (response.status === 404) {
+      throw new NotFoundError(
+        `Resource not found (404): ${errorText}\n` +
+          `URL: ${url}\n` +
+          `Method: ${params.method}\n`,
+      );
+    }
+
     throw new Error(
       `Kubernetes API request failed: ${response.status} ${response.statusText}: ${errorText}\n` +
         `URL: ${url}\n` +
-        `Method: ${params.method}\n` +
-        `Headers: ${JSON.stringify(response.headers, null, 2)}`,
+        `Method: ${params.method}\n`,
     );
   }
   return response;
