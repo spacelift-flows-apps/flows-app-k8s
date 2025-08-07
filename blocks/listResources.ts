@@ -57,11 +57,7 @@ export const listResources: AppBlock = {
         if (labelSelector) queryParams.append("labelSelector", labelSelector);
         if (fieldSelector) queryParams.append("fieldSelector", fieldSelector);
 
-        const apiPath = buildApiPath(
-          apiVersion,
-          kind,
-          namespace
-        );
+        const apiPath = buildApiPath(apiVersion, kind, namespace);
 
         const response = await makeK8sRequest({
           sslCert: sslCert,

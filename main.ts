@@ -52,42 +52,55 @@ export const app = defineApp({
   },
   async onSync(input) {
     const config = input.app.config;
-    
+
     // Validate authentication configuration
-    const hasToken = config.token && typeof config.token === 'string' && config.token.trim() !== '';
-    const hasClientCert = config.clientCertificate && typeof config.clientCertificate === 'string' && config.clientCertificate.trim() !== '';
-    const hasClientKey = config.clientKey && typeof config.clientKey === 'string' && config.clientKey.trim() !== '';
+    const hasToken =
+      config.token &&
+      typeof config.token === "string" &&
+      config.token.trim() !== "";
+    const hasClientCert =
+      config.clientCertificate &&
+      typeof config.clientCertificate === "string" &&
+      config.clientCertificate.trim() !== "";
+    const hasClientKey =
+      config.clientKey &&
+      typeof config.clientKey === "string" &&
+      config.clientKey.trim() !== "";
     const hasBothClientAuth = hasClientCert && hasClientKey;
-    
+
     if (!hasToken && !hasBothClientAuth) {
-      const errorMessage = 'Authentication required: either provide a token or both clientCertificate and clientKey';
+      const errorMessage =
+        "Authentication required: either provide a token or both clientCertificate and clientKey";
       console.error(errorMessage);
       return {
         newStatus: "failed" as const,
         customStatusDescription: errorMessage,
       };
     }
-    
+
     if (hasToken && hasBothClientAuth) {
-      const errorMessage = 'Only one authentication method allowed: either token or clientCertificate/clientKey, not both';
+      const errorMessage =
+        "Only one authentication method allowed: either token or clientCertificate/clientKey, not both";
       console.error(errorMessage);
       return {
         newStatus: "failed" as const,
         customStatusDescription: errorMessage,
       };
     }
-    
+
     if (hasClientCert && !hasClientKey) {
-      const errorMessage = 'clientKey is required when clientCertificate is provided';
+      const errorMessage =
+        "clientKey is required when clientCertificate is provided";
       console.error(errorMessage);
       return {
         newStatus: "failed" as const,
         customStatusDescription: errorMessage,
       };
     }
-    
+
     if (hasClientKey && !hasClientCert) {
-      const errorMessage = 'clientCertificate is required when clientKey is provided';
+      const errorMessage =
+        "clientCertificate is required when clientKey is provided";
       console.error(errorMessage);
       return {
         newStatus: "failed" as const,
@@ -96,10 +109,13 @@ export const app = defineApp({
     }
 
     // Test connection with a basic API request
-    const auth: AuthConfig = hasToken 
+    const auth: AuthConfig = hasToken
       ? { token: config.token as string }
-      : { clientCert: config.clientCertificate as string, clientKey: config.clientKey as string };
-    
+      : {
+          clientCert: config.clientCertificate as string,
+          clientKey: config.clientKey as string,
+        };
+
     try {
       await makeK8sRequest({
         sslCert: config.sslCert as string,
@@ -122,5 +138,5 @@ export const app = defineApp({
     return {
       newStatus: "ready" as const,
     };
-  }
+  },
 });

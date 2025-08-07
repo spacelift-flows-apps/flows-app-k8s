@@ -69,7 +69,7 @@ export const updateResource: AppBlock = {
           resourceBody.apiVersion,
           resourceBody.kind,
           namespace,
-          resourceBody.metadata.name
+          resourceBody.metadata.name,
         );
 
         const response = await makeK8sRequest({

@@ -193,8 +193,8 @@ type K8sRequestParams = {
 };
 
 export type AuthConfig =
-    | { token: string }
-    | { clientCert: string, clientKey: string };
+  | { token: string }
+  | { clientCert: string; clientKey: string };
 
 export class NotFoundError extends Error {
   constructor(message: string) {
@@ -214,30 +214,37 @@ export function buildAuthConfig(appConfig: any): AuthConfig {
   const token = appConfig.token as string;
   const clientCert = appConfig.clientCertificate as string;
   const clientKey = appConfig.clientKey as string;
-  
+
   // Validate that we have at least one authentication method
-  const hasToken = token && token.trim() !== '';
-  const hasClientAuth = clientCert && clientKey && 
-                       clientCert.trim() !== '' && clientKey.trim() !== '';
-  
+  const hasToken = token && token.trim() !== "";
+  const hasClientAuth =
+    clientCert &&
+    clientKey &&
+    clientCert.trim() !== "" &&
+    clientKey.trim() !== "";
+
   if (hasToken) {
     return { token };
   } else if (hasClientAuth) {
     return { clientCert, clientKey };
   } else {
-    throw new Error('No valid authentication method found. Either provide a token or both clientCertificate and clientKey.');
+    throw new Error(
+      "No valid authentication method found. Either provide a token or both clientCertificate and clientKey.",
+    );
   }
 }
 
 export async function makeK8sRequest(params: K8sRequestParams) {
-  const clientAuth = 'clientCert' in params.auth ? { clientCert: params.auth.clientCert, clientKey: params.auth.clientKey } : null;
-  
+  const clientAuth =
+    "clientCert" in params.auth
+      ? { clientCert: params.auth.clientCert, clientKey: params.auth.clientKey }
+      : null;
+
   const dispatcher = await createHttpDispatcher(
     params.sslCert,
     params.skipSSLVerification,
     clientAuth,
   );
-
 
   let url = buildApiUrl(params.apiServerUrl, params.apiPath);
 
@@ -249,9 +256,9 @@ export async function makeK8sRequest(params: K8sRequestParams) {
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
-  
+
   // Add Authorization header only if using token auth
-  if ('token' in params.auth) {
+  if ("token" in params.auth) {
     headers.Authorization = `Bearer ${params.auth.token}`;
   }
   try {

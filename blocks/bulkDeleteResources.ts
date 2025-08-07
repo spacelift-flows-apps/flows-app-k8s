@@ -106,12 +106,7 @@ export const bulkDeleteResources: AppBlock = {
           body = deleteOptions;
         }
 
-        const apiPath = buildApiPath(
-          apiVersion,
-          kind,
-          namespace,
-          name
-        );
+        const apiPath = buildApiPath(apiVersion, kind, namespace, name);
 
         const response = await makeK8sRequest({
           sslCert: sslCert,

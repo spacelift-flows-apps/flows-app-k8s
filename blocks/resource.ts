@@ -5,7 +5,12 @@ import {
   EntityLifecycleCallbackOutput,
   kv,
 } from "@slflows/sdk/v1";
-import { makeK8sRequest, NotFoundError, buildApiPath, buildAuthConfig } from "./utils";
+import {
+  makeK8sRequest,
+  NotFoundError,
+  buildApiPath,
+  buildAuthConfig,
+} from "./utils";
 import { createHash } from "crypto";
 
 import yaml from "js-yaml";
@@ -163,9 +168,9 @@ export const resourceBlock: AppBlock = {
         resource.apiVersion,
         resource.kind,
         namespace,
-        resource.metadata.name
+        resource.metadata.name,
       );
-      
+
       await makeK8sRequest({
         sslCert: sslCert,
         auth: auth,
@@ -190,7 +195,7 @@ export const resourceBlock: AppBlock = {
     const sslCert = input.app.config.sslCert as string;
     const apiServerUrl = input.app.config.apiServerUrl as string;
     const auth = buildAuthConfig(input.app.config);
-    
+
     let resourceBody = input.block.config.resourceBody;
 
     // Parse YAML if resourceBody is a string
@@ -222,9 +227,9 @@ export const resourceBlock: AppBlock = {
       const apiPath = buildApiPath(
         resourceBody.apiVersion,
         resourceBody.kind,
-        namespace
+        namespace,
       );
-      
+
       const createResponse = await makeK8sRequest({
         sslCert: sslCert,
         auth: auth,
@@ -246,9 +251,9 @@ export const resourceBlock: AppBlock = {
         resourceBody.apiVersion,
         resourceBody.kind,
         namespace,
-        resourceBody.metadata.name
+        resourceBody.metadata.name,
       );
-      
+
       const updateResponse = await makeK8sRequest({
         sslCert: sslCert,
         auth: auth,
@@ -270,9 +275,9 @@ export const resourceBlock: AppBlock = {
         resourceBody.apiVersion,
         resourceBody.kind,
         namespace,
-        resourceBody.metadata.name
+        resourceBody.metadata.name,
       );
-      
+
       return await makeK8sRequest({
         sslCert: sslCert,
         auth: auth,

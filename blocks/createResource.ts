@@ -68,7 +68,7 @@ export const createResource: AppBlock = {
         const apiPath = buildApiPath(
           resourceBody.apiVersion,
           resourceBody.kind,
-          namespace
+          namespace,
         );
 
         const response = await makeK8sRequest({

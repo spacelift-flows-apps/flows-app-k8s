@@ -44,12 +44,7 @@ export const getResource: AppBlock = {
 
         const { apiVersion, kind, name, namespace } = input.event.inputConfig;
 
-        const apiPath = buildApiPath(
-          apiVersion,
-          kind,
-          namespace,
-          name
-        );
+        const apiPath = buildApiPath(apiVersion, kind, namespace, name);
 
         const response = await makeK8sRequest({
           sslCert: sslCert,
