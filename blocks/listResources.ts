@@ -1,5 +1,5 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
-import { makeK8sRequest } from "./utils";
+import { makeK8sRequest, buildApiPath, buildAuthConfig } from "./utils";
 
 export const listResources: AppBlock = {
   name: "List Resources",
@@ -47,25 +47,29 @@ export const listResources: AppBlock = {
       },
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
+        const apiServerUrl = input.app.config.apiServerUrl as string;
+        const auth = buildAuthConfig(input.app.config);
 
         const { apiVersion, kind, namespace, labelSelector, fieldSelector } =
           input.event.inputConfig;
-        const token = input.app.config.token as string;
-        const apiServerUrl = input.app.config.apiServerUrl as string;
 
         const queryParams = new URLSearchParams();
         if (labelSelector) queryParams.append("labelSelector", labelSelector);
         if (fieldSelector) queryParams.append("fieldSelector", fieldSelector);
 
+        const apiPath = buildApiPath(
+          apiVersion,
+          kind,
+          namespace
+        );
+
         const response = await makeK8sRequest({
           sslCert: sslCert,
-          token: token,
+          auth: auth,
           resourceBody: null,
           skipSSLVerification: !!input.app.config.skipSSLVerification,
           method: "GET",
-          apiVersion: apiVersion,
-          kind: kind,
-          namespace: namespace,
+          apiPath: apiPath,
           apiServerUrl: apiServerUrl,
           urlSearchParams: queryParams,
         });

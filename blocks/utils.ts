@@ -30,6 +30,7 @@ export function buildApiUrl(apiServerUrl: string, apiPath: string): string {
  *
  * @param sslCert - PEM-formatted SSL certificate string for the Kubernetes API server
  * @param skipSSLVerification - Whether to skip SSL certificate verification
+ * @param clientAuth
  * @returns Promise resolving to an undici Agent dispatcher, or undefined if no SSL configuration
  *
  * @example
@@ -50,19 +51,33 @@ export function buildApiUrl(apiServerUrl: string, apiPath: string): string {
 export async function createHttpDispatcher(
   sslCert: string | null | undefined,
   skipSSLVerification: boolean,
+  clientAuth: { clientCert: string; clientKey: string } | null | undefined,
 ): Promise<any | undefined> {
+  const { Agent } = await import("undici");
+
+  // Initialize the agent options object
+  const agentOptions: Record<string, any> = {
+    connect: {} as any,
+  };
+
+  // If sslCert is provided, add it to the connect object as a CA certificate
   if (sslCert) {
-    const { Agent } = await import("undici");
-    return new Agent({
-      connect: {
-        ca: sslCert,
-      },
-    });
-  } else if (skipSSLVerification) {
+    agentOptions.connect.ca = sslCert;
+  }
+
+  // If clientAuth is provided, add clientCert and clientKey to the connect object
+  if (clientAuth) {
+    agentOptions.connect.cert = clientAuth.clientCert;
+    agentOptions.connect.key = clientAuth.clientKey;
+  }
+
+  // If skipSSLVerification is true, disable SSL verification by setting the environment variable
+  if (skipSSLVerification) {
     process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
   }
 
-  return undefined;
+  // Return a new Agent with the configured options
+  return new Agent(agentOptions);
 }
 
 /**
@@ -167,18 +182,19 @@ export function isNamespaced(kind: string): boolean {
 
 type K8sRequestParams = {
   sslCert?: string;
-  token: string;
+  auth: AuthConfig;
   resourceBody?: object | string | null;
   skipSSLVerification: boolean;
   method: string;
   contentType?: string;
-  apiVersion: string;
-  kind: string;
-  namespace?: string;
-  name?: string;
+  apiPath: string;
   apiServerUrl: string;
   urlSearchParams?: URLSearchParams;
 };
+
+export type AuthConfig =
+    | { token: string }
+    | { clientCert: string, clientKey: string };
 
 export class NotFoundError extends Error {
   constructor(message: string) {
@@ -187,19 +203,43 @@ export class NotFoundError extends Error {
   }
 }
 
+/**
+ * Builds AuthConfig from app configuration
+ * Determines which authentication method to use based on available credentials
+ *
+ * @param appConfig - The app configuration object
+ * @returns AuthConfig object with either token or client certificate authentication
+ */
+export function buildAuthConfig(appConfig: any): AuthConfig {
+  const token = appConfig.token as string;
+  const clientCert = appConfig.clientCertificate as string;
+  const clientKey = appConfig.clientKey as string;
+  
+  // Validate that we have at least one authentication method
+  const hasToken = token && token.trim() !== '';
+  const hasClientAuth = clientCert && clientKey && 
+                       clientCert.trim() !== '' && clientKey.trim() !== '';
+  
+  if (hasToken) {
+    return { token };
+  } else if (hasClientAuth) {
+    return { clientCert, clientKey };
+  } else {
+    throw new Error('No valid authentication method found. Either provide a token or both clientCertificate and clientKey.');
+  }
+}
+
 export async function makeK8sRequest(params: K8sRequestParams) {
+  const clientAuth = 'clientCert' in params.auth ? { clientCert: params.auth.clientCert, clientKey: params.auth.clientKey } : null;
+  
   const dispatcher = await createHttpDispatcher(
     params.sslCert,
     params.skipSSLVerification,
+    clientAuth,
   );
 
-  const apiPath = buildApiPath(
-    params.apiVersion,
-    params.kind,
-    params.namespace,
-    params.name,
-  );
-  let url = buildApiUrl(params.apiServerUrl, apiPath);
+
+  let url = buildApiUrl(params.apiServerUrl, params.apiPath);
 
   if (params.urlSearchParams && params.urlSearchParams.toString()) {
     url += `?${params.urlSearchParams.toString()}`;
@@ -207,9 +247,13 @@ export async function makeK8sRequest(params: K8sRequestParams) {
 
   let response;
   const headers: Record<string, string> = {
-    Authorization: `Bearer ${params.token}`,
     Accept: "application/json",
   };
+  
+  // Add Authorization header only if using token auth
+  if ('token' in params.auth) {
+    headers.Authorization = `Bearer ${params.auth.token}`;
+  }
   try {
     if (params.contentType) {
       headers["Content-Type"] = params.contentType;

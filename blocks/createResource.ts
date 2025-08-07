@@ -1,5 +1,5 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
-import { makeK8sRequest } from "./utils";
+import { makeK8sRequest, buildApiPath, buildAuthConfig } from "./utils";
 
 import yaml from "js-yaml";
 
@@ -44,10 +44,10 @@ export const createResource: AppBlock = {
       },
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
+        const apiServerUrl = input.app.config.apiServerUrl as string;
+        const auth = buildAuthConfig(input.app.config);
 
         let resourceBody = input.event.inputConfig.resourceBody;
-        const token = input.app.config.token as string;
-        const apiServerUrl = input.app.config.apiServerUrl as string;
 
         if (typeof input.event.inputConfig.resourceBody === "string") {
           resourceBody = yaml.load(input.event.inputConfig.resourceBody);
@@ -65,16 +65,20 @@ export const createResource: AppBlock = {
 
         const namespace = resourceBody.metadata.namespace || "default";
 
+        const apiPath = buildApiPath(
+          resourceBody.apiVersion,
+          resourceBody.kind,
+          namespace
+        );
+
         const response = await makeK8sRequest({
           sslCert: sslCert,
-          token: token,
+          auth: auth,
           resourceBody: resourceBody,
           skipSSLVerification: !!input.app.config.skipSSLVerification,
           method: "POST",
           contentType: "application/json",
-          apiVersion: resourceBody.apiVersion,
-          kind: resourceBody.kind,
-          namespace: namespace,
+          apiPath: apiPath,
           apiServerUrl: apiServerUrl,
         });
 
