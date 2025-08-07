@@ -1,6 +1,8 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
 import { makeK8sRequest } from "./utils";
 
+import yaml from "js-yaml";
+
 export const updateResource: AppBlock = {
   name: "Update Resource (PUT)",
   description: "Replace a resource completely with new definition",
@@ -12,23 +14,30 @@ export const updateResource: AppBlock = {
         resourceBody: {
           name: "Resource Body",
           description:
-            "Complete Kubernetes resource definition to replace the existing resource",
+            "Complete Kubernetes resource definition to replace the existing resource (JSON object OR YAML string)",
           type: {
-            type: "object",
-            properties: {
-              apiVersion: { type: "string" },
-              kind: { type: "string" },
-              metadata: {
+            anyOf: [
+              {
                 type: "object",
                 properties: {
-                  name: { type: "string" },
-                  namespace: { type: "string" },
+                  apiVersion: { type: "string" },
+                  kind: { type: "string" },
+                  metadata: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string" },
+                      namespace: { type: "string" },
+                    },
+                    required: ["name"],
+                  },
+                  spec: { type: "object" },
                 },
-                required: ["name"],
+                required: ["apiVersion", "kind", "metadata"],
               },
-              spec: { type: "object" },
-            },
-            required: ["apiVersion", "kind", "metadata"],
+              {
+                type: "string",
+              },
+            ],
           },
           required: true,
         },
@@ -36,21 +45,25 @@ export const updateResource: AppBlock = {
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
 
-        const resourceBody = input.event.inputConfig.resourceBody;
-
+        let resourceBody = input.event.inputConfig.resourceBody;
         const token = input.app.config.token as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
+
+        if (typeof input.event.inputConfig.resourceBody === "string") {
+          resourceBody = yaml.load(input.event.inputConfig.resourceBody);
+        }
 
         if (
           !resourceBody.apiVersion ||
           !resourceBody.kind ||
-          !resourceBody.metadata?.name ||
-          !resourceBody.metadata?.namespace
+          !resourceBody.metadata?.name
         ) {
           throw new Error(
             "Resource body must include apiVersion, kind, metadata.name, metadata.namespace",
           );
         }
+
+          const namespace = resourceBody.metadata.namespace || "default";
 
         const response = await makeK8sRequest({
           sslCert: sslCert,
@@ -61,7 +74,7 @@ export const updateResource: AppBlock = {
           contentType: "application/json",
           apiVersion: resourceBody.apiVersion,
           kind: resourceBody.kind,
-          namespace: resourceBody.metadata.namespace,
+          namespace: namespace,
           name: resourceBody.metadata.name,
           apiServerUrl: apiServerUrl,
         });
@@ -71,7 +84,7 @@ export const updateResource: AppBlock = {
         await events.emit({
           resource: updatedResource,
           name: updatedResource.metadata?.name,
-          namespace: updatedResource.metadata?.namespace,
+          namespace: namespace,
           kind: updatedResource.kind,
           apiVersion: updatedResource.apiVersion,
         });

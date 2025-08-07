@@ -8,6 +8,8 @@ import {
 import { makeK8sRequest, NotFoundError } from "./utils";
 import { createHash } from "crypto";
 
+import yaml from "js-yaml";
+
 const resourceKey = `k8s-resource`;
 
 // Helper function to determine resource status from Kubernetes response
@@ -118,23 +120,30 @@ export const resourceBlock: AppBlock = {
     resourceBody: {
       name: "Resource Body",
       description:
-        "Complete Kubernetes resource definition (JSON object with apiVersion, kind, metadata, spec)",
+        "Complete Kubernetes resource definition (JSON object with apiVersion, kind, metadata, spec OR YAML string)",
       type: {
-        type: "object",
-        properties: {
-          apiVersion: { type: "string" },
-          kind: { type: "string" },
-          metadata: {
+        anyOf: [
+          {
             type: "object",
             properties: {
-              name: { type: "string" },
-              namespace: { type: "string" },
+              apiVersion: { type: "string" },
+              kind: { type: "string" },
+              metadata: {
+                type: "object",
+                properties: {
+                  name: { type: "string" },
+                  namespace: { type: "string" },
+                },
+                required: ["name"],
+              },
+              spec: { type: "object" },
             },
-            required: ["name"],
+            required: ["apiVersion", "kind", "metadata"],
           },
-          spec: { type: "object" },
-        },
-        required: ["apiVersion", "kind", "metadata"],
+          {
+            type: "string",
+          },
+        ],
       },
       required: true,
     },
@@ -175,9 +184,14 @@ export const resourceBlock: AppBlock = {
 
   async onSync(input: EntityInput): Promise<EntityLifecycleCallbackOutput> {
     const sslCert = input.app.config.sslCert as string;
-    const resourceBody = input.block.config.resourceBody;
+    let resourceBody = input.block.config.resourceBody;
     const token = input.app.config.token as string;
     const apiServerUrl = input.app.config.apiServerUrl as string;
+
+    // Parse YAML if resourceBody is a string
+    if (typeof resourceBody === "string") {
+      resourceBody = yaml.load(resourceBody);
+    }
 
     if (
       !resourceBody.apiVersion ||
