@@ -1,5 +1,5 @@
 import { AppBlock, events } from "@slflows/sdk/v1";
-import { makeK8sRequest } from "./utils";
+import { makeK8sRequest, buildApiPath, buildAuthConfig } from "./utils";
 
 export const patchResource: AppBlock = {
   name: "Patch Resource",
@@ -53,6 +53,8 @@ export const patchResource: AppBlock = {
       },
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
+        const apiServerUrl = input.app.config.apiServerUrl as string;
+        const auth = buildAuthConfig(input.app.config);
 
         const {
           apiVersion,
@@ -62,8 +64,6 @@ export const patchResource: AppBlock = {
           patchBody,
           patchType = "strategic",
         } = input.event.inputConfig;
-        const token = input.app.config.token as string;
-        const apiServerUrl = input.app.config.apiServerUrl as string;
 
         const contentTypeMap = {
           strategic: "application/strategic-merge-patch+json",
@@ -71,17 +71,16 @@ export const patchResource: AppBlock = {
           json: "application/json-patch+json",
         };
 
+        const apiPath = buildApiPath(apiVersion, kind, namespace, name);
+
         const response = await makeK8sRequest({
           sslCert: sslCert,
-          token: token,
+          auth: auth,
           resourceBody: patchBody,
           skipSSLVerification: !!input.app.config.skipSSLVerification,
           method: "PATCH",
           contentType: contentTypeMap[patchType as keyof typeof contentTypeMap],
-          apiVersion: apiVersion,
-          kind: kind,
-          namespace: namespace,
-          name: name,
+          apiPath: apiPath,
           apiServerUrl: apiServerUrl,
         });
 

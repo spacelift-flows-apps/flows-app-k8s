@@ -5,7 +5,12 @@ import {
   EntityLifecycleCallbackOutput,
   kv,
 } from "@slflows/sdk/v1";
-import { makeK8sRequest, NotFoundError } from "./utils";
+import {
+  makeK8sRequest,
+  NotFoundError,
+  buildApiPath,
+  buildAuthConfig,
+} from "./utils";
 import { createHash } from "crypto";
 
 import yaml from "js-yaml";
@@ -151,24 +156,28 @@ export const resourceBlock: AppBlock = {
 
   async onDrain(input: EntityInput): Promise<EntityLifecycleCallbackOutput> {
     const sslCert = input.app.config.sslCert as string;
-    const token = input.app.config.token as string;
     const apiServerUrl = input.app.config.apiServerUrl as string;
+    const auth = buildAuthConfig(input.app.config);
 
     const kvValue = await kv.block.get(resourceKey);
 
     const resource = kvValue.value.resource;
     const namespace = resource.metadata.namespace || "default";
     try {
+      const apiPath = buildApiPath(
+        resource.apiVersion,
+        resource.kind,
+        namespace,
+        resource.metadata.name,
+      );
+
       await makeK8sRequest({
         sslCert: sslCert,
-        token: token,
+        auth: auth,
         resourceBody: null,
         skipSSLVerification: !!input.app.config.skipSSLVerification,
         method: "DELETE",
-        apiVersion: resource.apiVersion,
-        kind: resource.kind,
-        namespace: namespace,
-        name: resource.metadata.name,
+        apiPath: apiPath,
         apiServerUrl: apiServerUrl,
       });
       return {
@@ -184,9 +193,10 @@ export const resourceBlock: AppBlock = {
 
   async onSync(input: EntityInput): Promise<EntityLifecycleCallbackOutput> {
     const sslCert = input.app.config.sslCert as string;
-    let resourceBody = input.block.config.resourceBody;
-    const token = input.app.config.token as string;
     const apiServerUrl = input.app.config.apiServerUrl as string;
+    const auth = buildAuthConfig(input.app.config);
+
+    let resourceBody = input.block.config.resourceBody;
 
     // Parse YAML if resourceBody is a string
     if (typeof resourceBody === "string") {
@@ -214,16 +224,20 @@ export const resourceBlock: AppBlock = {
       .digest("hex");
 
     async function createResource() {
+      const apiPath = buildApiPath(
+        resourceBody.apiVersion,
+        resourceBody.kind,
+        namespace,
+      );
+
       const createResponse = await makeK8sRequest({
         sslCert: sslCert,
-        token: token,
+        auth: auth,
         resourceBody: resourceBody,
         skipSSLVerification: !!input.app.config.skipSSLVerification,
         method: "POST",
         contentType: "application/json",
-        apiVersion: resourceBody.apiVersion,
-        kind: resourceBody.kind,
-        namespace: namespace,
+        apiPath: apiPath,
         apiServerUrl: apiServerUrl,
       });
       const finalResource = await createResponse.json();
@@ -233,17 +247,21 @@ export const resourceBlock: AppBlock = {
     }
 
     async function updateResource() {
+      const apiPath = buildApiPath(
+        resourceBody.apiVersion,
+        resourceBody.kind,
+        namespace,
+        resourceBody.metadata.name,
+      );
+
       const updateResponse = await makeK8sRequest({
         sslCert: sslCert,
-        token: token,
+        auth: auth,
         resourceBody: resourceBody,
         skipSSLVerification: !!input.app.config.skipSSLVerification,
         method: "PUT",
         contentType: "application/json",
-        apiVersion: resourceBody.apiVersion,
-        kind: resourceBody.kind,
-        namespace: namespace,
-        name: resourceBody.metadata.name,
+        apiPath: apiPath,
         apiServerUrl: apiServerUrl,
       });
       const finalResource = await updateResponse.json();
@@ -253,16 +271,20 @@ export const resourceBlock: AppBlock = {
     }
 
     async function getResource() {
+      const apiPath = buildApiPath(
+        resourceBody.apiVersion,
+        resourceBody.kind,
+        namespace,
+        resourceBody.metadata.name,
+      );
+
       return await makeK8sRequest({
         sslCert: sslCert,
-        token: token,
+        auth: auth,
         resourceBody: null,
         skipSSLVerification: !!input.app.config.skipSSLVerification,
         method: "GET",
-        apiVersion: resourceBody.apiVersion,
-        kind: resourceBody.kind,
-        namespace: namespace,
-        name: resourceBody.metadata.name,
+        apiPath: apiPath,
         apiServerUrl: apiServerUrl,
       });
     }
