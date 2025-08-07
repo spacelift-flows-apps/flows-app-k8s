@@ -7,6 +7,7 @@
     "undici": "^7.13.0"
   },
   "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^24.0.7",
     "@useflows/flowctl": "^0.1.1",
     "prettier": "^3.6.2",

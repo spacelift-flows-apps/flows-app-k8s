@@ -63,7 +63,7 @@ export const updateResource: AppBlock = {
           );
         }
 
-          const namespace = resourceBody.metadata.namespace || "default";
+        const namespace = resourceBody.metadata.namespace || "default";
 
         const response = await makeK8sRequest({
           sslCert: sslCert,
