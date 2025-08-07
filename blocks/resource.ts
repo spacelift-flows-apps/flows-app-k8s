@@ -298,7 +298,7 @@ export const resourceBlock: AppBlock = {
         console.error(errorMessage);
         return {
           newStatus: "failed",
-          customStatusDescription: errorMessage,
+          customStatusDescription: "Resource identifiers cannot be changed.",
         };
       }
 
@@ -323,14 +323,14 @@ export const resourceBlock: AppBlock = {
             console.error(`Error recreating resource: `, error);
             return {
               newStatus: "failed",
-              customStatusDescription: "failed to recreate resource: " + error,
+              customStatusDescription: "failed to recreate resource",
             };
           }
         } else {
           console.error(`Error updating resource: `, error);
           return {
             newStatus: "failed",
-            customStatusDescription: "failed to update resource: " + error,
+            customStatusDescription: "failed to update resource",
           };
         }
       }
@@ -352,14 +352,14 @@ export const resourceBlock: AppBlock = {
           console.error(`Error creating resource: `, error);
           return {
             newStatus: "failed",
-            customStatusDescription: "failed to create resource: " + error,
+            customStatusDescription: "failed to create resource",
           };
         }
       } else {
         console.error(`Error getting resource: `, error);
         return {
           newStatus: "failed",
-          customStatusDescription: "failed to get resource: " + error,
+          customStatusDescription: "failed to get resource",
         };
       }
     }
