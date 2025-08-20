@@ -158,7 +158,7 @@ export const app = defineApp({
           awsCreds.region,
           awsCreds.clusterId,
         );
-        await kv.app.set({key: "aws_token", value: awsToken});
+        await kv.app.set({ key: "aws_token", value: awsToken });
       } catch (error: any) {
         const errorMessage = `Failed to generate AWS token: ${error.message}`;
         console.error(errorMessage);
@@ -201,7 +201,7 @@ export const app = defineApp({
     }
 
     return {
-      newStatus: "ready" as const
+      newStatus: "ready" as const,
     };
   },
 });

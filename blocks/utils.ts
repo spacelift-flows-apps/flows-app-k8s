@@ -5,7 +5,7 @@
  * to avoid code duplication and ensure consistency.
  */
 
-import {kv} from "@slflows/sdk/v1";
+import { kv } from "@slflows/sdk/v1";
 
 /**
  * Constructs a complete Kubernetes API URL by combining the API server URL with the resource path
@@ -281,7 +281,6 @@ export async function buildAuthConfig(appConfig: any): Promise<AuthConfig> {
   const clientCert = appConfig.clientCertificate as string;
   const clientKey = appConfig.clientKey as string;
   const generatedAwsToken = await kv.app.get("aws_token");
-
 
   // Validate that we have at least one authentication method
   const hasToken = token && token.trim() !== "";
