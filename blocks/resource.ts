@@ -157,7 +157,7 @@ export const resourceBlock: AppBlock = {
   async onDrain(input: EntityInput): Promise<EntityLifecycleCallbackOutput> {
     const sslCert = input.app.config.sslCert as string;
     const apiServerUrl = input.app.config.apiServerUrl as string;
-    const auth = buildAuthConfig(input.app.config);
+    const auth = await buildAuthConfig(input.app.config);
 
     const kvValue = await kv.block.get(resourceKey);
 
@@ -194,7 +194,7 @@ export const resourceBlock: AppBlock = {
   async onSync(input: EntityInput): Promise<EntityLifecycleCallbackOutput> {
     const sslCert = input.app.config.sslCert as string;
     const apiServerUrl = input.app.config.apiServerUrl as string;
-    const auth = buildAuthConfig(input.app.config);
+    const auth = await buildAuthConfig(input.app.config);
 
     let resourceBody = input.block.config.resourceBody;
 
