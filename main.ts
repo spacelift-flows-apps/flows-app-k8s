@@ -1,6 +1,11 @@
-import { defineApp } from "@slflows/sdk/v1";
+import { defineApp, kv } from "@slflows/sdk/v1";
 import { blocks } from "./blocks/index";
-import { makeK8sRequest, AuthConfig } from "./blocks/utils.ts";
+import {
+  makeK8sRequest,
+  AuthConfig,
+  buildAuthConfig,
+  generateAwsToken,
+} from "./blocks/utils.ts";
 
 export const app = defineApp({
   name: "Kubernetes API",
@@ -27,6 +32,14 @@ export const app = defineApp({
     clientKey: {
       name: "Client Key",
       description: "Client Key",
+      type: "string",
+      required: false,
+      sensitive: true,
+    },
+    awsCredentials: {
+      name: "AWS Credentials",
+      description:
+        "AWS credentials for EKS authentication (JSON format), required fields(accessKeyId, secretAccessKey, region, clusterId), optional fields(sessionToken)",
       type: "string",
       required: false,
       sensitive: true,
@@ -68,9 +81,36 @@ export const app = defineApp({
       config.clientKey.trim() !== "";
     const hasBothClientAuth = hasClientCert && hasClientKey;
 
-    if (!hasToken && !hasBothClientAuth) {
+    let awsCreds: any = null;
+    let hasAwsAuth = false;
+
+    if (config.awsCredentials) {
+      try {
+        awsCreds = JSON.parse(config.awsCredentials);
+        hasAwsAuth =
+          awsCreds &&
+          typeof awsCreds === "object" &&
+          awsCreds.accessKeyId &&
+          awsCreds.secretAccessKey &&
+          awsCreds.region &&
+          awsCreds.clusterId &&
+          typeof awsCreds.accessKeyId === "string" &&
+          typeof awsCreds.secretAccessKey === "string" &&
+          typeof awsCreds.region === "string" &&
+          typeof awsCreds.clusterId === "string";
+      } catch (error) {
+        console.error("Invalid JSON in awsCredentials:", error);
+        hasAwsAuth = false;
+      }
+    }
+
+    const authMethods = [hasToken, hasBothClientAuth, hasAwsAuth].filter(
+      Boolean,
+    );
+
+    if (authMethods.length === 0) {
       const errorMessage =
-        "Authentication required: either provide a token or both clientCertificate and clientKey";
+        "Authentication required: provide either a token, both clientCertificate and clientKey, or awsCredentials JSON string with accessKeyId, secretAccessKey, region, and clusterId";
       console.error(errorMessage);
       return {
         newStatus: "failed" as const,
@@ -78,9 +118,9 @@ export const app = defineApp({
       };
     }
 
-    if (hasToken && hasBothClientAuth) {
+    if (authMethods.length > 1) {
       const errorMessage =
-        "Only one authentication method allowed: either token or clientCertificate/clientKey, not both";
+        "Only one authentication method allowed: either token, clientCertificate/clientKey, or AWS credentials";
       console.error(errorMessage);
       return {
         newStatus: "failed" as const,
@@ -108,13 +148,38 @@ export const app = defineApp({
       };
     }
 
-    // Test connection with a basic API request
-    const auth: AuthConfig = hasToken
-      ? { token: config.token as string }
-      : {
-          clientCert: config.clientCertificate as string,
-          clientKey: config.clientKey as string,
+    // Generate AWS token if needed
+    if (hasAwsAuth) {
+      try {
+        const awsToken = await generateAwsToken(
+          awsCreds.accessKeyId,
+          awsCreds.secretAccessKey,
+          awsCreds.sessionToken,
+          awsCreds.region,
+          awsCreds.clusterId,
+        );
+        await kv.app.set({key: "aws_token", value: awsToken});
+      } catch (error: any) {
+        const errorMessage = `Failed to generate AWS token: ${error.message}`;
+        console.error(errorMessage);
+        return {
+          newStatus: "failed" as const,
+          customStatusDescription: errorMessage,
         };
+      }
+    }
+
+    // Test connection with a basic API request
+    let auth: AuthConfig;
+    try {
+      auth = await buildAuthConfig(config);
+    } catch (error: any) {
+      console.error(error.message);
+      return {
+        newStatus: "failed" as const,
+        customStatusDescription: error.message,
+      };
+    }
 
     try {
       await makeK8sRequest({
@@ -136,7 +201,7 @@ export const app = defineApp({
     }
 
     return {
-      newStatus: "ready" as const,
+      newStatus: "ready" as const
     };
   },
 });

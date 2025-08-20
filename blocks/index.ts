@@ -23,7 +23,6 @@ import { deleteResource } from "./deleteResource";
 import { getResource } from "./getResource";
 import { bulkDeleteResources } from "./bulkDeleteResources";
 import { resourceBlock } from "./resource";
-import { awsCredentials } from "./awsCredentials";
 
 /**
  * Dictionary of all available blocks
@@ -39,7 +38,6 @@ export const blocks = {
   getResource: getResource,
   bulkDeleteResources: bulkDeleteResources,
   resource: resourceBlock,
-  awsCredentials: awsCredentials,
 } as const;
 
 // Named exports for individual blocks (optional, for external imports)
@@ -52,5 +50,4 @@ export {
   getResource,
   bulkDeleteResources,
   resourceBlock,
-  awsCredentials,
 };

@@ -5,6 +5,8 @@
  * to avoid code duplication and ensure consistency.
  */
 
+import {kv} from "@slflows/sdk/v1";
+
 /**
  * Constructs a complete Kubernetes API URL by combining the API server URL with the resource path
  *
@@ -194,7 +196,8 @@ type K8sRequestParams = {
 
 export type AuthConfig =
   | { token: string }
-  | { clientCert: string; clientKey: string };
+  | { clientCert: string; clientKey: string }
+  | { awsToken: string };
 
 export class NotFoundError extends Error {
   constructor(message: string) {
@@ -204,16 +207,81 @@ export class NotFoundError extends Error {
 }
 
 /**
+ * Generates an AWS EKS authentication token using AWS credentials
+ *
+ * @param awsAccessKeyId - AWS Access Key ID
+ * @param awsSecretAccessKey - AWS Secret Access Key
+ * @param awsSessionToken - AWS Session Token (optional)
+ * @param region - AWS region
+ * @param clusterId - EKS cluster identifier
+ * @returns Promise resolving to an EKS authentication token
+ */
+export async function generateAwsToken(
+  awsAccessKeyId: string,
+  awsSecretAccessKey: string,
+  awsSessionToken: string | undefined,
+  region: string,
+  clusterId: string,
+): Promise<string> {
+  const { Sha256 } = await import("@aws-crypto/sha256-js");
+  const { SignatureV4 } = await import("@aws-sdk/signature-v4");
+
+  const signer = new SignatureV4({
+    credentials: {
+      accessKeyId: awsAccessKeyId,
+      secretAccessKey: awsSecretAccessKey,
+      sessionToken: awsSessionToken,
+    },
+    region: region,
+    service: "sts",
+    sha256: Sha256,
+  });
+
+  const request = await signer.presign(
+    {
+      headers: {
+        host: `sts.${region}.amazonaws.com`,
+        "x-k8s-aws-id": clusterId,
+      },
+      hostname: `sts.${region}.amazonaws.com`,
+      method: "GET",
+      path: "/",
+      protocol: "https:",
+      query: {
+        Action: "GetCallerIdentity",
+        Version: "2011-06-15",
+      },
+    },
+    { expiresIn: 0 },
+  );
+
+  const query = Object.keys(request?.query ?? {})
+    .map(
+      (q) =>
+        encodeURIComponent(q) +
+        "=" +
+        encodeURIComponent(request.query?.[q] as string),
+    )
+    .join("&");
+
+  const url = `https://${request.hostname}${request.path}?${query}`;
+  return "k8s-aws-v1." + Buffer.from(url).toString("base64url");
+}
+
+/**
  * Builds AuthConfig from app configuration
  * Determines which authentication method to use based on available credentials
+ * Note: AWS token should be pre-generated and stored in appConfig._generatedAwsToken
  *
- * @param appConfig - The app configuration object
- * @returns AuthConfig object with either token or client certificate authentication
+ * @param appConfig - The app configuration object (may include _generatedAwsToken)
+ * @returns AuthConfig object with either token, client certificate, or AWS token authentication
  */
-export function buildAuthConfig(appConfig: any): AuthConfig {
+export async function buildAuthConfig(appConfig: any): Promise<AuthConfig> {
   const token = appConfig.token as string;
   const clientCert = appConfig.clientCertificate as string;
   const clientKey = appConfig.clientKey as string;
+  const generatedAwsToken = await kv.app.get("aws_token");
+
 
   // Validate that we have at least one authentication method
   const hasToken = token && token.trim() !== "";
@@ -222,14 +290,17 @@ export function buildAuthConfig(appConfig: any): AuthConfig {
     clientKey &&
     clientCert.trim() !== "" &&
     clientKey.trim() !== "";
+  const hasAwsToken = generatedAwsToken.value;
 
   if (hasToken) {
     return { token };
   } else if (hasClientAuth) {
     return { clientCert, clientKey };
+  } else if (hasAwsToken) {
+    return { awsToken: generatedAwsToken.value };
   } else {
     throw new Error(
-      "No valid authentication method found. Either provide a token or both clientCertificate and clientKey.",
+      "No valid authentication method found. Either provide a token, both clientCertificate and clientKey, or awsCredentials JSON string with accessKeyId, secretAccessKey, region, and clusterId.",
     );
   }
 }
@@ -257,9 +328,11 @@ export async function makeK8sRequest(params: K8sRequestParams) {
     Accept: "application/json",
   };
 
-  // Add Authorization header only if using token auth
+  // Add Authorization header for token-based auth (regular token or AWS token)
   if ("token" in params.auth) {
     headers.Authorization = `Bearer ${params.auth.token}`;
+  } else if ("awsToken" in params.auth) {
+    headers.Authorization = `Bearer ${params.auth.awsToken}`;
   }
   try {
     if (params.contentType) {
