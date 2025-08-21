@@ -39,7 +39,7 @@ export const app = defineApp({
     awsCredentials: {
       name: "AWS Credentials",
       description:
-        "AWS credentials for EKS authentication (JSON format), required fields(accessKeyId, secretAccessKey, region, clusterId), optional fields(sessionToken)",
+        "AWS credentials for EKS authentication (JSON format), required fields(accessKeyId, secretAccessKey, region, clusterId), optional fields(sessionToken). We suggest using the STS app to store secrets and reference them in this field.",
       type: "string",
       required: false,
       sensitive: true,
