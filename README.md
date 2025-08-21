@@ -1,327 +1,172 @@
-# Flows App Template (Core)
+# Kubernetes Flows App
 
-A template repository for creating new core Flows apps with best practices and CI/CD built-in.
+A Flows app that provides comprehensive integration with Kubernetes APIs, allowing you to manage cluster resources directly from your flows.
+
+## Features
+
+This app provides blocks for:
+
+### Resource Management
+
+- **Create Resource** - Create new Kubernetes resources from YAML or JSON manifests
+- **Get Resource** - Retrieve specific resource details by name and namespace
+- **List Resources** - Query and list resources with filters and selectors
+- **Update Resource** - Replace entire resource configurations
+- **Patch Resource** - Apply partial updates to existing resources
+- **Delete Resource** - Remove individual resources
+- **Bulk Delete Resources** - Remove multiple resources matching criteria
+- **Resource Block** - Unified block for any Kubernetes resource operation
 
 ## Quick Start
 
-1. **Use this template** - Click "Use this template" button to create a new repository
-2. **Run setup** - `npm run setup` to customize placeholders automatically
-3. **Implement your logic** - Add blocks and customize configuration
-4. **Set up CI/CD** - Configure branch protection and deployment
-5. **Release** - Tag and release your app
+1. **Install the app** in your Flows workspace
+2. **Configure authentication**:
+   - **Token-based**: Provide a Kubernetes API token (service account token or user token)
+   - **Certificate-based**: Provide both client certificate and client key
+   - **AWS EKS**: Provide AWS credentials JSON for EKS cluster authentication
+3. **Configure API access**:
+   - API Server URL (defaults to in-cluster service: `https://kubernetes.default.svc`)
+   - Optional SSL cluster certificate
+   - SSL verification settings
+4. **Add blocks to your flows** and configure resource operations
 
-## Template Structure
+## Configuration
 
-```text
-├── .github/workflows/ci.yml  # CI/CD pipeline
-├── .gitignore                # Git ignore rules
-├── package.json              # Dependencies and scripts
-├── tsconfig.json             # TypeScript configuration
-├── main.ts                   # App definition
-├── types.ts                  # Type definitions
-├── blocks/                   # Block implementations
-│   ├── index.ts              # Block registry and exports
-│   └── exampleBlock.ts       # Example block implementation
-├── setup.sh                  # Automated setup script
-└── README.md                 # This file
-```
+### Authentication Methods
 
-## Customization Guide
+Choose **one** of the following authentication methods:
 
-### 1. Replace Placeholders
+#### Token Authentication
+- **Token**: Kubernetes API authentication token
+  - Service account tokens
+  - User authentication tokens
+  - OIDC tokens
 
-Find and replace these placeholders throughout the codebase:
+#### Certificate Authentication
+- **Client Certificate**: X.509 client certificate for authentication
+- **Client Key**: Private key corresponding to the client certificate
 
-- `{{APP_NAME}}` - Your app name (e.g., "Slack Integration")
-- `{{APP_DESCRIPTION}}` - Brief description of your app
-
-**Files to update:**
-
-- `package.json` - name and description fields
-- `main.ts` - app name and description
-- `types.ts` - JSDoc comments
-- `README.md` - update this file
-
-### 2. Customize Configuration
-
-In `main.ts`, modify the `config` object:
-
-```typescript
-config: {
-  type: "object",
-  properties: {
-    apiKey: {
-      type: "string",
-      title: "API Key",
-      description: "Your service API key",
-      secret: true  // This makes it a password field
-    },
-    baseUrl: {
-      type: "string",
-      title: "Base URL",
-      description: "API base URL",
-      default: "https://api.example.com"
+#### AWS EKS Authentication (Recommended for EKS clusters)
+- **AWS Credentials**: JSON string containing AWS credentials for EKS authentication
+  - **Required fields**: `accessKeyId`, `secretAccessKey`, `region`, `clusterId`
+  - **Optional fields**: `sessionToken` (for temporary credentials)
+  - **Example format**:
+    ```json
+    {
+      "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+      "secretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+      "region": "us-west-2",
+      "clusterId": "my-eks-cluster",
+      "sessionToken": "optional-session-token"
     }
-  },
-  required: ["apiKey"]  // Required fields
-}
+    ```
+
+**Note**: You can only use one authentication method at a time. For security, consider using the STS app to manage AWS credentials and reference them in this field.
+
+### Connection Settings
+
+- **API Server URL**: Kubernetes API server endpoint (default: `https://kubernetes.default.svc`)
+- **SSL Cluster Certificate**: Optional cluster CA certificate for TLS verification
+- **Skip SSL Verification**: Bypass SSL certificate validation (not recommended for production)
+
+## Block Categories
+
+### Resources
+
+All Kubernetes resource operations including CRUD operations, bulk operations, and unified resource management.
+
+## Usage Examples
+
+### Creating a Deployment
+
+Use the **Create Resource** block with a deployment manifest:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      containers:
+      - name: my-app
+        image: nginx:latest
+        ports:
+        - containerPort: 80
 ```
 
-### 3. Implement Your Blocks
+### Listing Pods with Labels
 
-The template includes a clean block structure. Blocks are organized in the `blocks/` directory:
+Use the **List Resources** block with label selectors:
 
-#### Adding a New Block
+- **API Version**: `v1`
+- **Kind**: `Pod`
+- **Namespace**: `default`
+- **Label Selector**: `app=my-app`
 
-1. **Create the block file** (e.g., `blocks/myNewBlock.ts`):
+### Patching a Resource
 
-```typescript
-import { AppBlock, EventInput } from "@slflows/sdk";
-
-export const myNewBlock: AppBlock = {
-  name: "Your Action Name",
-  description: "What your block does",
-  category: "Your Category",
-
-  inputs: {
-    default: {
-      name: "Input Name",
-      description: "What users need to provide",
-      config: {
-        // Define your input schema here
-        type: "object",
-        properties: {
-          message: {
-            type: "string",
-            title: "Message",
-            description: "Input description",
-          },
-        },
-        required: ["message"],
-      },
-      onEvent: async (input: EventInput, { events }) => {
-        // Your logic here
-        const message = input.params.message as string;
-        const apiKey = input.app.config.apiKey as string;
-
-        // Call your external API, process data, etc.
-
-        // Just emit the result directly - don't wrap in success object
-        await events.emit({
-          result: "your result",
-        });
-      },
-    },
-  },
-
-  outputs: {
-    default: {
-      name: "Output Name",
-      description: "What your block returns",
-      default: true,
-      type: {
-        // Define your output schema here
-        type: "object",
-        properties: {
-          result: { type: "string" },
-        },
-        required: ["result"],
-      } as any,
-    },
-  },
-};
-```
-
-2. **Register the block** in `blocks/index.ts`:
-
-```typescript
-import { myNewBlock } from "./myNewBlock.ts";
-
-export const blocks = {
-  example: exampleBlock,
-  myNew: myNewBlock, // Add your block here
-} as const;
-
-export { myNewBlock }; // Export for external use
-```
-
-That's it! The block will automatically be included in your app since `main.ts` uses `blocks` directly as an object.
-
-## Development
-
-### Prerequisites
-
-- Node.js 20+
-- npm
-
-### Setup
-
-```bash
-npm install
-npm run setup        # Interactive setup to customize template
-```
-
-### Available Scripts
-
-```bash
-npm run setup        # Customize template placeholders
-npm run typecheck    # Type checking
-npm run format       # Code formatting
-npm run bundle       # Create deployment bundle
-```
-
-### Testing Your App
-
-1. Run type checking: `npm run typecheck`
-2. Format code: `npm run format`
-3. Create bundle: `npm run bundle`
-
-**Note**: Initial `npm run typecheck` will show SDK import errors until you customize the template. This is expected - the SDK will be available when the app runs in the Flows environment.
-
-## CI/CD Pipeline
-
-The template includes a complete CI/CD pipeline in `.github/workflows/ci.yml`:
-
-### Continuous Integration
-
-- **Triggers**: All branch pushes (except main)
-- **Steps**: Type check, format validation, bundling
-- **Quality Gates**: Must pass all checks to merge
-
-### Automated Releases
-
-- **Triggers**: Semver tags (v1.0.0, v2.1.3, etc.)
-- **Process**:
-  1. Runs full CI validation
-  2. Creates GitHub release with bundle
-  3. Updates version registry (`versions.json`)
-  4. Pushes registry to main branch
-
-### Version Registry
-
-The pipeline automatically maintains a `versions.json` file:
+Use the **Patch Resource** block for strategic merge patches:
 
 ```json
 {
-  "versions": [
-    {
-      "version": "1.0.0",
-      "artifactUrl": "https://github.com/user/repo/releases/download/v1.0.0/bundle.tar.gz",
-      "artifactChecksum": "sha256:abc123..."
-    }
-  ]
+  "spec": {
+    "replicas": 5
+  }
 }
 ```
 
-## Repository Setup
+## Authentication Setup
 
-### 1. Branch Protection (Recommended)
+### Service Account Token (In-Cluster)
 
-Configure branch protection for `main`:
+For in-cluster usage, the app can use the default service account:
 
-- Require pull request reviews
-- Require status checks (CI)
-- Allow GitHub Actions bot to bypass (for version registry updates)
+1. Ensure your service account has appropriate RBAC permissions
+2. Use default API server URL: `https://kubernetes.default.svc`
+3. Token authentication will use the mounted service account token
 
-### 2. Repository Settings
+### External Cluster Access
 
-- Enable "Template repository" if this will be reused
-- Configure secrets if needed for external services
-- Set up branch protection rules
+For external cluster access:
 
-## Deployment
+1. **Get cluster info**: `kubectl cluster-info`
+2. **Create service account**: `kubectl create serviceaccount flows-app`
+3. **Create cluster role binding**: `kubectl create clusterrolebinding flows-app --clusterrole=cluster-admin --serviceaccount=default:flows-app`
+4. **Get token**: `kubectl create token flows-app`
 
-### Creating Releases
+### Certificate-Based Authentication
 
-1. **Ensure main is clean**: All changes merged and CI passing
-2. **Create and push tag**:
+For certificate authentication:
 
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
+1. Generate client certificates using your cluster's CA
+2. Configure the client certificate and key in the app settings
+3. Ensure the certificate has appropriate permissions
 
-3. **Automated process**: CI creates release and updates registry
-4. **Verify**: Check GitHub releases and `versions.json` in main
 
-### Versioning
+## Supported Resource Types
 
-Follow [Semantic Versioning](https://semver.org/):
+This app supports all Kubernetes resources including:
 
-- `v1.0.0` - Major release (breaking changes)
-- `v1.1.0` - Minor release (new features)
-- `v1.0.1` - Patch release (bug fixes)
+- **Core resources**: Pods, Services, ConfigMaps, Secrets, PersistentVolumes, etc.
+- **Apps resources**: Deployments, StatefulSets, DaemonSets, ReplicaSets
+- **Networking**: Ingresses, NetworkPolicies  
+- **RBAC**: Roles, RoleBindings, ClusterRoles, ClusterRoleBindings
+- **Custom Resources**: Any CRDs installed in your cluster
 
-## Best Practices
+## Support
 
-### Code Organization
+For issues or feature requests related to Kubernetes integration:
 
-- Keep `main.ts` focused on app definition
-- Use `types.ts` for all TypeScript definitions
-- Document your blocks and configuration clearly
-
-### Error Handling
-
-- Let errors bubble up naturally - don't catch and wrap them
-- Use descriptive error messages
-- The framework will handle error catching and reporting
-
-### Security
-
-- Mark sensitive config fields as `secret: true`
-- Never log API keys or sensitive data
-- Validate all inputs
-
-### Testing
-
-- Test your blocks manually before releasing
-- Verify configuration schema works as expected
-- Test the complete deployment pipeline
-
-## Troubleshooting
-
-### Common Issues
-
-**CI fails on format check**
-
-```bash
-npm run format
-git add .
-git commit -m "Fix formatting"
-```
-
-**Bundle creation fails**
-
-- Check TypeScript errors: `npm run typecheck`
-- Verify all imports are correct
-- Ensure `main.ts` exports default app
-
-**Release creation fails**
-
-- Verify branch protection allows GitHub Actions bot
-- Check repository permissions
-- Ensure tag follows semver format (v1.0.0)
-
-**Version registry not updating**
-
-- Check GitHub Actions bot has push access to main
-- Verify workflow permissions in repository settings
-- Check for conflicts in versions.json
-
-## Template Checklist
-
-When creating a new app from this template:
-
-- [ ] Run `npm install && npm run setup` for automated setup
-- [ ] Customize app configuration schema in `main.ts`
-- [ ] Implement your block logic in `blocks/`
-- [ ] Update block names, descriptions, and categories
-- [ ] Define proper input/output schemas
-- [ ] Test locally with `npm run typecheck` and `npm run bundle`
-- [ ] Update this README with app-specific information
-- [ ] Set up repository branch protection
-- [ ] Create first release with `git tag v1.0.0`
-
----
-
-**Template Version**: 1.0.0
+- [Kubernetes API Documentation](https://kubernetes.io/docs/reference/kubernetes-api/)
+- [kubectl Reference](https://kubernetes.io/docs/reference/kubectl/)
+- [RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)
