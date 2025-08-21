@@ -45,7 +45,7 @@ export const createResource: AppBlock = {
       onEvent: async (input) => {
         const sslCert = input.app.config.sslCert as string;
         const apiServerUrl = input.app.config.apiServerUrl as string;
-        const auth = buildAuthConfig(input.app.config);
+        const auth = await buildAuthConfig(input.app.config);
 
         let resourceBody = input.event.inputConfig.resourceBody;
 
