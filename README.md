@@ -1,6 +1,6 @@
 # Kubernetes Flows App
 
-A Flows app that provides comprehensive integration with Kubernetes APIs, allowing you to manage cluster resources directly from your flows.
+A Flows app that provides integration with Kubernetes APIs, allowing you to manage cluster resources directly from your flows.
 
 ## Features
 
@@ -37,16 +37,19 @@ This app provides blocks for:
 Choose **one** of the following authentication methods:
 
 #### Token Authentication
+
 - **Token**: Kubernetes API authentication token
   - Service account tokens
   - User authentication tokens
   - OIDC tokens
 
 #### Certificate Authentication
+
 - **Client Certificate**: X.509 client certificate for authentication
 - **Client Key**: Private key corresponding to the client certificate
 
 #### AWS EKS Authentication (Recommended for EKS clusters)
+
 - **AWS Credentials**: JSON string containing AWS credentials for EKS authentication
   - **Required fields**: `accessKeyId`, `secretAccessKey`, `region`, `clusterId`
   - **Optional fields**: `sessionToken` (for temporary credentials)
@@ -98,10 +101,10 @@ spec:
         app: my-app
     spec:
       containers:
-      - name: my-app
-        image: nginx:latest
-        ports:
-        - containerPort: 80
+        - name: my-app
+          image: nginx:latest
+          ports:
+            - containerPort: 80
 ```
 
 ### Listing Pods with Labels
@@ -152,14 +155,13 @@ For certificate authentication:
 2. Configure the client certificate and key in the app settings
 3. Ensure the certificate has appropriate permissions
 
-
 ## Supported Resource Types
 
 This app supports all Kubernetes resources including:
 
 - **Core resources**: Pods, Services, ConfigMaps, Secrets, PersistentVolumes, etc.
 - **Apps resources**: Deployments, StatefulSets, DaemonSets, ReplicaSets
-- **Networking**: Ingresses, NetworkPolicies  
+- **Networking**: Ingresses, NetworkPolicies
 - **RBAC**: Roles, RoleBindings, ClusterRoles, ClusterRoleBindings
 - **Custom Resources**: Any CRDs installed in your cluster
 
