@@ -4,7 +4,7 @@
     "@slflows/sdk": "^0.0.8",
     "js-yaml": "^4.1.0",
     "typescript": "^5.8.3",
-    "undici": "^7.13.0"
+    "undici": "^7.18.2"
   },
   "devDependencies": {
     "@aws-crypto/sha256-js": "^5.2.0",
