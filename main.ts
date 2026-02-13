@@ -10,7 +10,7 @@ import {
 export const app = defineApp({
   name: "Kubernetes API",
   installationInstructions:
-    "General Kubernetes API integration for creating and listing resources.\n\nTo install:\n1. Add your Kubernetes API token\n2. Configure the Kubernetes API server URL\n3. Start using the blocks in your flows",
+    "General Kubernetes API integration for creating and listing resources.\n\nTo install:\n1. Configure authentication (choose one method):\n   - Token-based: Provide a Kubernetes API token (service account token or user token)\n   - Certificate-based: Provide both client certificate and client key\n   - AWS EKS: Provide AWS credentials JSON for EKS cluster authentication\n2. Configure API access:\n   - API Server URL (defaults to in-cluster service: https://kubernetes.default.svc)\n   - Optional SSL cluster certificate\n   - SSL verification settings\n3. Start using the blocks in your flows",
 
   blocks,
 
