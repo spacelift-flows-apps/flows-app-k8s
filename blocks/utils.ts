@@ -148,6 +148,7 @@ export function pluralize(word: string): string {
     replicaset: "replicasets",
     job: "jobs",
     cronjob: "cronjobs",
+    ingressclass: "ingressclasses",
   };
 
   return plurals[word] || `${word}s`;
