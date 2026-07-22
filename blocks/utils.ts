@@ -149,6 +149,7 @@ export function pluralize(word: string): string {
     job: "jobs",
     cronjob: "cronjobs",
     ingressclass: "ingressclasses",
+    endpoints: "endpoints",
   };
 
   return plurals[word] || `${word}s`;
@@ -178,6 +179,16 @@ export function isNamespaced(kind: string): boolean {
     "ReplicaSet",
     "Job",
     "CronJob",
+    "ResourceQuota",
+    "LimitRange",
+    "HorizontalPodAutoscaler",
+    "PodDisruptionBudget",
+    "Endpoints",
+    "EndpointSlice",
+    "Lease",
+    "Event",
+    "ReplicationController",
+    "PodTemplate",
   ];
 
   return namespacedResources.includes(kind);
